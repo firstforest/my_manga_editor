@@ -5,6 +5,7 @@ import 'package:my_manga_editor_data/model/manga.dart';
 import 'package:my_manga_editor/feature/manga/provider/manga_providers.dart';
 import 'package:my_manga_editor/feature/manga/view/manga_page_list.dart';
 import 'package:my_manga_editor/feature/manga/view/workspace.dart';
+import 'package:my_manga_editor/theme/breakpoints.dart';
 
 class MangaEditWidget extends HookConsumerWidget {
   const MangaEditWidget({
@@ -25,7 +26,7 @@ class MangaEditWidget extends HookConsumerWidget {
     return LayoutBuilder(
       key: ValueKey(mangaId),
       builder: (context, constraints) => switch (constraints.maxWidth) {
-        < 640 => DefaultTabController(
+        < compactWidthBreakpoint => DefaultTabController(
             length: 2,
             child: Column(
               children: [
@@ -39,18 +40,20 @@ class MangaEditWidget extends HookConsumerWidget {
                   height: 8.r,
                 ),
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.r),
-                    child: TabBarView(
-                      children: [
-                        Workspace(
+                  // ページリストは各ページが左右の余白を持つので、
+                  // 外側の余白は全体メモにだけ付けて二重にしない
+                  child: TabBarView(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.r),
+                        child: Workspace(
                             mangaId: manga.id, deltaId: manga.ideaMemoDeltaId),
-                        MangaPageList(
-                          manga: manga,
-                          scrollController: scrollController,
-                        ),
-                      ],
-                    ),
+                      ),
+                      MangaPageList(
+                        manga: manga,
+                        scrollController: scrollController,
+                      ),
+                    ],
                   ),
                 ),
               ],

@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:my_manga_editor_data/model/manga.dart';
 import 'package:my_manga_editor/feature/manga/provider/manga_providers.dart';
 import 'package:my_manga_editor/router.dart';
+import 'package:my_manga_editor/theme/breakpoints.dart';
 import 'package:my_manga_editor/feature/manga/view/manga_edit_widget.dart';
 import 'package:my_manga_editor/feature/manga/view/manga_name_widget.dart';
 import 'package:my_manga_editor/feature/manga/view/manga_tags_widget.dart';
@@ -24,15 +25,21 @@ class MangaEditPage extends HookConsumerWidget {
     // 実際には存在する作品なのに「保存に失敗しました」が出てしまうため
     final canDownload = ref
         .watch(mangaProvider(mangaId).select((manga) => manga.value != null));
+    final compact = isCompactWidth(context);
 
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
-        toolbarHeight: 100.r,
-        title: SizedBox(
-          height: 100.r,
-          child: MangaTitle(mangaId: mangaId),
-        ),
+        // スマホ幅では右のボタンに押されて開始ページとタグが切れるので、
+        // タイトル行には作品名だけを置き、開始ページとタグは下の行に回す
+        toolbarHeight: compact ? null : 100.r,
+        title: compact
+            ? _CompactMangaName(mangaId: mangaId)
+            : SizedBox(
+                height: 100.r,
+                child: MangaTitle(mangaId: mangaId),
+              ),
+        bottom: compact ? _CompactMangaMeta(mangaId: mangaId) : null,
         actions: [
           IconButton(
               onPressed: canDownload
@@ -130,6 +137,52 @@ class MangaTitle extends HookConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _CompactMangaName extends ConsumerWidget {
+  const _CompactMangaName({required this.mangaId});
+
+  final MangaId mangaId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final manga = ref.watch(mangaProvider(mangaId)).value;
+    if (manga == null) {
+      return const SizedBox.shrink();
+    }
+    return MangaNameWidget(manga: manga);
+  }
+}
+
+/// スマホ幅の AppBar の下に置く、開始ページとタグの行
+class _CompactMangaMeta extends ConsumerWidget implements PreferredSizeWidget {
+  const _CompactMangaMeta({required this.mangaId});
+
+  final MangaId mangaId;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(48);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final manga = ref.watch(mangaProvider(mangaId)).value;
+    if (manga == null) {
+      return SizedBox.fromSize(size: preferredSize);
+    }
+    return SizedBox.fromSize(
+      size: preferredSize,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            StartPageSelector(mangaId: manga.id),
+            const SizedBox(width: 16),
+            Expanded(child: MangaTagsWidget(manga: manga)),
+          ],
+        ),
+      ),
     );
   }
 }

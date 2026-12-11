@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:my_manga_editor/feature/manga/provider/tag_providers.dart';
+import 'package:my_manga_editor/theme/breakpoints.dart';
 
 /// 作品一覧をタグで絞り込むバー。
 ///
 /// `すべて` / `タグなし` の後に、存在するタグを昇順で並べる。
 /// タグが増えても一覧の高さを圧迫しないよう横スクロールさせる。
+/// スマホ幅ではチップの幅を空けるため、件数はチップの下の行に出す。
 class TagFilterBar extends ConsumerWidget {
   const TagFilterBar({super.key});
 
@@ -16,6 +18,22 @@ class TagFilterBar extends ConsumerWidget {
 
     void select(TagFilter filter) {
       ref.read(tagFilterProvider.notifier).select(filter);
+    }
+
+    if (isCompactWidth(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: 48, child: _buildChips(tags, selected, select)),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: _FilteredSummary(),
+            ),
+          ),
+        ],
+      );
     }
 
     return SizedBox(

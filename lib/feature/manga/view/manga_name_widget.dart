@@ -42,22 +42,25 @@ class MangaNameWidget extends HookConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: 200.r,
-                    maxWidth: 500.r,
-                  ),
-                  child: TextField(
-                    focusNode: focusNode,
-                    autofocus: true,
-                    controller: nameEditController,
-                    style: TextStyle(fontSize: 24.r),
-                    onSubmitted: (value) {
-                      ref
-                          .read(mangaProvider(manga.id).notifier)
-                          .updateName(value);
-                      isNameEdit.value = false;
-                    },
+                // 狭い画面では確定ボタンの場所を残して縮める
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: 200.r,
+                      maxWidth: 500.r,
+                    ),
+                    child: TextField(
+                      focusNode: focusNode,
+                      autofocus: true,
+                      controller: nameEditController,
+                      style: TextStyle(fontSize: 24.r),
+                      onSubmitted: (value) {
+                        ref
+                            .read(mangaProvider(manga.id).notifier)
+                            .updateName(value);
+                        isNameEdit.value = false;
+                      },
+                    ),
                   ),
                 ),
                 IconButton(

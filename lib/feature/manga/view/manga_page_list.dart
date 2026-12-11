@@ -89,6 +89,8 @@ class MangaPageList extends HookConsumerWidget {
       scrollController: scrollController,
       child: ListView.builder(
         controller: scrollController,
+        // 最後のページの操作が右下のページ追加ボタンに隠れないよう、その分を空ける
+        padding: EdgeInsets.only(bottom: 80.r),
         itemCount: pageIdList.length,
         itemBuilder: (context, index) {
           final pageId = pageIdList[index];

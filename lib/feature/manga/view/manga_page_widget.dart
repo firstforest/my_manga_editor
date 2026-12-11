@@ -42,33 +42,26 @@ class MangaPageWidget extends HookConsumerWidget {
     final page = ref.watch(mangaPageProvider(mangaPageId));
 
     return page.when(
-        data: (value) => LayoutBuilder(builder: (context, constraints) {
-              return switch (constraints.maxWidth) {
-                < 480 => _MobileLayout(
-                    pageIndex: pageIndex,
-                    pageCount: pageCount,
-                    startPage: startPage,
-                    mangaPageId: mangaPageId,
-                    page: value,
-                    onMovePage: onMovePage,
-                  ),
-                _ => _DesktopLayout(
-                    pageIndex: pageIndex,
-                    pageCount: pageCount,
-                    startPage: startPage,
-                    mangaPageId: mangaPageId,
-                    page: value,
-                    onMovePage: onMovePage,
-                  ),
-              };
-            }),
+        // 狭い幅ではメモとカットの欄を横に並べると書ける幅が残らないので縦に積む
+        data: (value) => LayoutBuilder(
+              builder: (context, constraints) => _PageLayout(
+                compact: constraints.maxWidth < 480,
+                pageIndex: pageIndex,
+                pageCount: pageCount,
+                startPage: startPage,
+                mangaPageId: mangaPageId,
+                page: value,
+                onMovePage: onMovePage,
+              ),
+            ),
         error: (_, __) => Text('error'),
         loading: () => const CircularProgressIndicator());
   }
 }
 
-class _DesktopLayout extends HookConsumerWidget {
-  const _DesktopLayout({
+class _PageLayout extends HookConsumerWidget {
+  const _PageLayout({
+    required this.compact,
     required this.pageIndex,
     required this.pageCount,
     required this.startPage,
@@ -84,8 +77,14 @@ class _DesktopLayout extends HookConsumerWidget {
   final MangaPage page;
   final ValueChanged<int> onMovePage;
 
+  /// true ならメモの下にカットを置き、カットの中もセリフの下にト書きを置く
+  final bool compact;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (compact) {
+      return _buildCompact(context, ref);
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -115,35 +114,7 @@ class _DesktopLayout extends HookConsumerWidget {
                             child: _StretchColumn(
                               spacing: 0,
                               children: [
-                                for (int i = 0; i < page.sceneUnits.length; i++)
-                                  SceneUnitDropTarget(
-                                    // 並び替え時に入力中のエディタ状態を
-                                    // カットと一緒に移動させるため
-                                    key: ValueKey(
-                                        page.sceneUnits[i].dialoguesDeltaId),
-                                    pageId: mangaPageId,
-                                    index: i,
-                                    onDrop: (data, toIndex) => _onSceneUnitDrop(
-                                        context, ref, data, toIndex),
-                                    child: _SceneUnitWidget(
-                                      mangaId: page.mangaId,
-                                      sceneUnit: page.sceneUnits[i],
-                                      index: i,
-                                      unitCount: page.sceneUnits.length,
-                                      dragData: SceneUnitDragData(
-                                        mangaId: page.mangaId,
-                                        pageId: mangaPageId,
-                                        pageNumber: pageIndex,
-                                        index: i,
-                                        unitCount: page.sceneUnits.length,
-                                        memoDeltaId: page.memoDeltaId,
-                                        dialoguesDeltaId:
-                                            page.sceneUnits[i].dialoguesDeltaId,
-                                      ),
-                                      onAction: (action) =>
-                                          _onSceneUnitAction(ref, i, action),
-                                    ),
-                                  ),
+                                ..._buildSceneUnits(context, ref),
                               ],
                             ),
                           ),
@@ -152,24 +123,91 @@ class _DesktopLayout extends HookConsumerWidget {
                     ),
                   ),
                   SizedBox(height: 4.r),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      onPressed: () {
-                        ref
-                            .read(mangaPageProvider(mangaPageId).notifier)
-                            .addSceneUnit();
-                      },
-                      icon: const Icon(Icons.add),
-                      tooltip: 'カットを追加',
-                    ),
-                  ),
+                  _buildAddSceneUnitButton(ref),
                 ],
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildCompact(BuildContext context, WidgetRef ref) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildToolBar(ref, context),
+        _MemoSheet(
+          mangaId: page.mangaId,
+          memoDeltaId: page.memoDeltaId,
+          scrollable: false,
+        ),
+        SizedBox(height: 8.r),
+        // ページの一覧ごと縦にスクロールするので、カットの紙は高さを決めず中身の分だけ伸ばす
+        PaperSheet(
+          color: Theme.of(context).colorScheme.surfaceContainerLowest,
+          focusOutline: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _buildSceneUnits(context, ref),
+          ),
+        ),
+        SizedBox(height: 4.r),
+        _buildAddSceneUnitButton(ref),
+      ],
+    );
+  }
+
+  List<Widget> _buildSceneUnits(BuildContext context, WidgetRef ref) {
+    return [
+      for (int i = 0; i < page.sceneUnits.length; i++)
+        SceneUnitDropTarget(
+          // 並び替え時に入力中のエディタ状態をカットと一緒に移動させるため
+          key: ValueKey(page.sceneUnits[i].dialoguesDeltaId),
+          pageId: mangaPageId,
+          index: i,
+          onDrop: (data, toIndex) =>
+              _onSceneUnitDrop(context, ref, data, toIndex),
+          child: _SceneUnitWidget(
+            mangaId: page.mangaId,
+            sceneUnit: page.sceneUnits[i],
+            index: i,
+            unitCount: page.sceneUnits.length,
+            stacked: compact,
+            dragData: SceneUnitDragData(
+              mangaId: page.mangaId,
+              pageId: mangaPageId,
+              pageNumber: pageIndex,
+              index: i,
+              unitCount: page.sceneUnits.length,
+              memoDeltaId: page.memoDeltaId,
+              dialoguesDeltaId: page.sceneUnits[i].dialoguesDeltaId,
+            ),
+            onAction: (action) => _onSceneUnitAction(ref, i, action),
+          ),
+        ),
+    ];
+  }
+
+  Widget _buildAddSceneUnitButton(WidgetRef ref) {
+    void addSceneUnit() =>
+        ref.read(mangaPageProvider(mangaPageId).notifier).addSceneUnit();
+    return Align(
+      alignment: Alignment.centerLeft,
+      // 縦に積むとすぐ下にページを追加するボタンが来るので、どちらの追加か文字で分ける
+      child: compact
+          ? TextButton.icon(
+              onPressed: addSceneUnit,
+              icon: const Icon(Icons.add),
+              label: const Text('カットを追加'),
+            )
+          : IconButton(
+              onPressed: addSceneUnit,
+              icon: const Icon(Icons.add),
+              tooltip: 'カットを追加',
+            ),
     );
   }
 
@@ -274,10 +312,17 @@ class _DesktopLayout extends HookConsumerWidget {
 
 /// ページのメモ欄の紙。大きさは置く側のレイアウトが決める
 class _MemoSheet extends StatelessWidget {
-  const _MemoSheet({required this.mangaId, required this.memoDeltaId});
+  const _MemoSheet({
+    required this.mangaId,
+    required this.memoDeltaId,
+    this.scrollable = true,
+  });
 
   final MangaId mangaId;
   final DeltaId memoDeltaId;
+
+  /// false なら紙の高さを決めず、書いた分だけ伸ばす (空なら 1 行分まで縮める)
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
@@ -287,6 +332,8 @@ class _MemoSheet extends StatelessWidget {
         mangaId: mangaId,
         deltaId: memoDeltaId,
         placeholder: 'このページで描きたいこと',
+        scrollable: scrollable,
+        dense: !scrollable,
       ),
     );
   }
@@ -325,149 +372,6 @@ class _CutPanel extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerLowest,
         focusOutline: false,
         child: ClipRect(child: child),
-      ),
-    );
-  }
-}
-
-class _MobileLayout extends HookConsumerWidget {
-  const _MobileLayout({
-    required this.pageIndex,
-    required this.pageCount,
-    required this.startPage,
-    required this.mangaPageId,
-    required this.page,
-    required this.onMovePage,
-  });
-
-  final int pageIndex;
-  final int pageCount;
-  final MangaStartPage startPage;
-  final MangaPageId mangaPageId;
-  final MangaPage page;
-  final ValueChanged<int> onMovePage;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final totalPages = 1 + page.sceneUnits.length * 2;
-    final tabController = useTabController(initialLength: totalPages);
-    final currentPageIndex = useState(1);
-    final pageController =
-        usePageController(initialPage: currentPageIndex.value);
-
-    // Build page list: memo, then for each sceneUnit: dialogue, stageDirection
-    final tokens = AppTokens.of(context);
-    final pages = <Widget>[
-      SizedBox.expand(
-        child: _MemoSheet(mangaId: page.mangaId, memoDeltaId: page.memoDeltaId),
-      ),
-      for (final unit in page.sceneUnits) ...[
-        _buildDialogues(tokens, unit),
-        _buildStageDirection(tokens, unit),
-      ],
-    ];
-
-    return SizedBox(
-      height: 300.r,
-      child: Column(
-        children: [
-          _buildToolBar(ref, context),
-          Expanded(
-            child: PageView(
-              controller: pageController,
-              onPageChanged: (index) {
-                tabController.index = index;
-                currentPageIndex.value = index;
-              },
-              children: pages,
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                onPressed: 0 < currentPageIndex.value
-                    ? () {
-                        pageController.previousPage(
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeInOut,
-                        );
-                      }
-                    : null,
-                tooltip: '前のページ',
-                icon: Icon(Icons.arrow_left_rounded),
-              ),
-              TabPageSelector(
-                controller: tabController,
-              ),
-              IconButton(
-                onPressed: currentPageIndex.value < totalPages - 1
-                    ? () {
-                        pageController.nextPage(
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeInOut,
-                        );
-                      }
-                    : null,
-                tooltip: '次のページ',
-                icon: Icon(Icons.arrow_right_rounded),
-              ),
-            ],
-          )
-        ],
-      ),
-    );
-  }
-
-  Row _buildToolBar(WidgetRef ref, BuildContext context) {
-    return Row(
-      children: [
-        _PageIndicator(pageIndex: pageIndex, startPage: startPage),
-        SizedBox(width: 4.r),
-        IconButton(
-          onPressed: () =>
-              copyPageDialoguesWithFeedback(context, ref, page, pageIndex),
-          tooltip: 'セリフをコピー',
-          icon: const Icon(Icons.copy),
-        ),
-        Spacer(),
-        PageMenuButton(
-          pageIndex: pageIndex,
-          pageCount: pageCount,
-          onMovePage: onMovePage,
-          onDelete: () =>
-              ref.read(mangaPageProvider(mangaPageId).notifier).delete(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildField(Color color, Widget child) {
-    return SizedBox.expand(
-      child: PaperSheet(color: color, child: child),
-    );
-  }
-
-  Widget _buildDialogues(AppTokens tokens, SceneUnit unit) {
-    return _buildField(
-      tokens.dialogueField,
-      _QuillTextAreaWidget(
-        key: ValueKey(unit.dialoguesDeltaId),
-        mangaId: page.mangaId,
-        deltaId: unit.dialoguesDeltaId,
-        placeholder: 'セリフ',
-      ),
-    );
-  }
-
-  Widget _buildStageDirection(AppTokens tokens, SceneUnit unit) {
-    return _buildField(
-      tokens.directionField,
-      _QuillTextAreaWidget(
-        key: ValueKey(unit.stageDirectionDeltaId),
-        mangaId: page.mangaId,
-        deltaId: unit.stageDirectionDeltaId,
-        placeholder: 'ト書き',
       ),
     );
   }
@@ -590,7 +494,7 @@ enum _SceneUnitAction {
   remove,
 }
 
-class _SceneUnitWidget extends HookWidget {
+class _SceneUnitWidget extends HookConsumerWidget {
   const _SceneUnitWidget({
     required this.mangaId,
     required this.sceneUnit,
@@ -598,17 +502,22 @@ class _SceneUnitWidget extends HookWidget {
     required this.unitCount,
     required this.dragData,
     required this.onAction,
+    this.stacked = false,
   });
 
   final MangaId mangaId;
   final SceneUnit sceneUnit;
   final int index;
   final int unitCount;
+
+  /// true ならスマホ向けに詰めて置く。セリフの下にト書きを置き、空のト書きは
+  /// 「＋ ト書き」の 1 行にたたむ。並べ替えはつまみではなくメニューから行う
+  final bool stacked;
   final SceneUnitDragData dragData;
   final ValueChanged<_SceneUnitAction> onAction;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final dragging = useState(false);
     return Opacity(
       opacity: dragging.value ? 0.4 : 1,
@@ -623,45 +532,112 @@ class _SceneUnitWidget extends HookWidget {
                 )
               : null,
         ),
-        child: _buildContent(AppTokens.of(context), dragging),
+        child: stacked
+            ? _buildStacked(context, ref)
+            : _buildSideBySide(AppTokens.of(context), dragging),
       ),
     );
   }
 
-  Widget _buildContent(AppTokens tokens, ValueNotifier<bool> dragging) {
+  Widget _dialogues(AppTokens tokens, {bool dense = false}) => PaperSheet(
+        color: tokens.dialogueField,
+        outlined: false,
+        child: _QuillTextAreaWidget(
+          key: ValueKey(sceneUnit.dialoguesDeltaId),
+          mangaId: mangaId,
+          deltaId: sceneUnit.dialoguesDeltaId,
+          placeholder: 'セリフ',
+          scrollable: false,
+          dense: dense,
+        ),
+      );
+
+  Widget _stageDirection(AppTokens tokens,
+          {bool dense = false, bool autofocus = false}) =>
+      PaperSheet(
+        color: tokens.directionField,
+        outlined: false,
+        child: _QuillTextAreaWidget(
+          key: ValueKey(sceneUnit.stageDirectionDeltaId),
+          mangaId: mangaId,
+          deltaId: sceneUnit.stageDirectionDeltaId,
+          placeholder: 'ト書き',
+          scrollable: false,
+          dense: dense,
+          autofocus: autofocus,
+        ),
+      );
+
+  Widget _buildStacked(BuildContext context, WidgetRef ref) {
+    final tokens = AppTokens.of(context);
+    final hasStageDirection = ref.watch(
+      deltaProvider(mangaId, sceneUnit.stageDirectionDeltaId).select(
+        (value) => switch (value.value) {
+          final Delta delta => deltaToPlainText(delta).trim().isNotEmpty,
+          null => false,
+        },
+      ),
+    );
+    // 一度出したト書き欄は、書いている途中で空になっても閉じない
+    // (閉じると入力中の欄が消えてキーボードも閉じる)
+    final stageDirectionShown = useState(hasStageDirection);
+    final openedByTap = useState(false);
+    useEffect(() {
+      if (hasStageDirection) {
+        stageDirectionShown.value = true;
+      }
+      return null;
+    }, [hasStageDirection]);
+    final showStageDirection = hasStageDirection || stageDirectionShown.value;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _dialogues(tokens, dense: true),
+              const Divider(height: 1, thickness: 1),
+              if (showStageDirection)
+                _stageDirection(
+                  tokens,
+                  dense: true,
+                  autofocus: openedByTap.value,
+                )
+              else
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      openedByTap.value = true;
+                      stageDirectionShown.value = true;
+                    },
+                    icon: const Icon(Icons.add, size: 16),
+                    label: const Text('ト書き'),
+                    style: TextButton.styleFrom(
+                      foregroundColor:
+                          Theme.of(context).colorScheme.onSurfaceVariant,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        _buildMenu(includeRemove: true),
+      ],
+    );
+  }
+
+  Widget _buildSideBySide(AppTokens tokens, ValueNotifier<bool> dragging) {
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            flex: 3,
-            child: PaperSheet(
-              color: tokens.dialogueField,
-              outlined: false,
-              child: _QuillTextAreaWidget(
-                key: ValueKey(sceneUnit.dialoguesDeltaId),
-                mangaId: mangaId,
-                deltaId: sceneUnit.dialoguesDeltaId,
-                placeholder: 'セリフ',
-                scrollable: false,
-              ),
-            ),
-          ),
+          Expanded(flex: 3, child: _dialogues(tokens)),
           const VerticalDivider(width: 1, thickness: 1),
-          Expanded(
-            flex: 2,
-            child: PaperSheet(
-              color: tokens.directionField,
-              outlined: false,
-              child: _QuillTextAreaWidget(
-                key: ValueKey(sceneUnit.stageDirectionDeltaId),
-                mangaId: mangaId,
-                deltaId: sceneUnit.stageDirectionDeltaId,
-                placeholder: 'ト書き',
-                scrollable: false,
-              ),
-            ),
-          ),
+          Expanded(flex: 2, child: _stageDirection(tokens)),
           // 操作の列は紙の余白に置く（書き込む欄に見えないよう塗らない）
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -670,44 +646,7 @@ class _SceneUnitWidget extends HookWidget {
                 data: dragData,
                 onDragging: (value) => dragging.value = value,
               ),
-              PopupMenuButton<_SceneUnitAction>(
-                icon: const Icon(Icons.more_vert, size: 16),
-                tooltip: 'カットの操作',
-                onSelected: onAction,
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: _SceneUnitAction.insertAbove,
-                    child: ListTile(
-                      leading: Icon(Icons.vertical_align_top),
-                      title: Text('上にカットを挿入'),
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: _SceneUnitAction.insertBelow,
-                    child: ListTile(
-                      leading: Icon(Icons.vertical_align_bottom),
-                      title: Text('下にカットを挿入'),
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    value: _SceneUnitAction.moveUp,
-                    enabled: index > 0,
-                    child: const ListTile(
-                      leading: Icon(Icons.arrow_upward),
-                      title: Text('上へ移動'),
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: _SceneUnitAction.moveDown,
-                    enabled: index < unitCount - 1,
-                    child: const ListTile(
-                      leading: Icon(Icons.arrow_downward),
-                      title: Text('下へ移動'),
-                    ),
-                  ),
-                ],
-              ),
+              _buildMenu(includeRemove: false),
               if (unitCount > 1)
                 IconButton(
                   onPressed: () => onAction(_SceneUnitAction.remove),
@@ -718,6 +657,57 @@ class _SceneUnitWidget extends HookWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMenu({required bool includeRemove}) {
+    return PopupMenuButton<_SceneUnitAction>(
+      icon: const Icon(Icons.more_vert, size: 16),
+      tooltip: 'カットの操作',
+      onSelected: onAction,
+      itemBuilder: (context) => [
+        const PopupMenuItem(
+          value: _SceneUnitAction.insertAbove,
+          child: ListTile(
+            leading: Icon(Icons.vertical_align_top),
+            title: Text('上にカットを挿入'),
+          ),
+        ),
+        const PopupMenuItem(
+          value: _SceneUnitAction.insertBelow,
+          child: ListTile(
+            leading: Icon(Icons.vertical_align_bottom),
+            title: Text('下にカットを挿入'),
+          ),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: _SceneUnitAction.moveUp,
+          enabled: index > 0,
+          child: const ListTile(
+            leading: Icon(Icons.arrow_upward),
+            title: Text('上へ移動'),
+          ),
+        ),
+        PopupMenuItem(
+          value: _SceneUnitAction.moveDown,
+          enabled: index < unitCount - 1,
+          child: const ListTile(
+            leading: Icon(Icons.arrow_downward),
+            title: Text('下へ移動'),
+          ),
+        ),
+        if (includeRemove && unitCount > 1) ...[
+          const PopupMenuDivider(),
+          const PopupMenuItem(
+            value: _SceneUnitAction.remove,
+            child: ListTile(
+              leading: Icon(Icons.close),
+              title: Text('カットを削除'),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -736,12 +726,18 @@ class _QuillTextAreaWidget extends HookConsumerWidget {
     required this.deltaId,
     this.placeholder,
     this.scrollable = true,
+    this.dense = false,
+    this.autofocus = false,
   });
 
   final MangaId mangaId;
   final DeltaId deltaId;
   final String? placeholder;
   final bool scrollable;
+
+  /// true なら空でも 1 行分の高さまで縮め、上下の余白も詰める
+  final bool dense;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -756,6 +752,8 @@ class _QuillTextAreaWidget extends HookConsumerWidget {
           placeholder: placeholder,
           initialDelta: value,
           scrollable: scrollable,
+          dense: dense,
+          autofocus: autofocus,
           onTextChanged: onTextChanged),
       _ => SizedBox.shrink(),
     };
@@ -768,12 +766,16 @@ class _QuillEditor extends HookWidget {
     required this.initialDelta,
     required this.onTextChanged,
     this.scrollable = true,
+    this.dense = false,
+    this.autofocus = false,
   });
 
   final String? placeholder;
   final Delta? initialDelta;
   final Function(Delta delta) onTextChanged;
   final bool scrollable;
+  final bool dense;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -791,7 +793,8 @@ class _QuillEditor extends HookWidget {
       };
     }, []);
 
-    final padding = EdgeInsets.symmetric(horizontal: 16.r, vertical: 8.r);
+    final padding = EdgeInsets.symmetric(
+        horizontal: dense ? 12.r : 16.r, vertical: dense ? 4.r : 8.r);
     final editor = QuillTextFieldSemantics(
       controller: quillController,
       focusNode: focusNode,
@@ -807,7 +810,8 @@ class _QuillEditor extends HookWidget {
             padding: scrollable ? padding : EdgeInsets.zero,
             scrollable: scrollable,
             maxHeight: scrollable ? 300.r : null,
-            minHeight: scrollable ? null : 60.r,
+            minHeight: scrollable || dense ? null : 60.r,
+            autoFocus: autofocus,
           )),
     );
     if (scrollable) {

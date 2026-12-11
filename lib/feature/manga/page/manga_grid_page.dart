@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -11,6 +12,7 @@ import 'package:my_manga_editor_data/model/manga.dart';
 import 'package:my_manga_editor/feature/manga/provider/manga_providers.dart';
 import 'package:my_manga_editor/feature/manga/view/start_page_selector.dart';
 import 'package:my_manga_editor/feature/manga/view/sync_status_indicator.dart';
+import 'package:my_manga_editor/theme/breakpoints.dart';
 import 'package:my_manga_editor/widgets/tategaki.dart';
 
 class MangaGridPage extends HookConsumerWidget {
@@ -26,6 +28,7 @@ class MangaGridPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mediaQuery = MediaQuery.of(context);
     final crossAxisCount = mediaQuery.size.width < 920 ? 2 : 4;
+    final compact = isCompactWidth(context);
     final scrollController = useScrollController();
     final startPage = ref.watch(mangaProvider(mangaId)).maybeMap(
         orElse: () => MangaStartPage.left,
@@ -62,7 +65,7 @@ class MangaGridPage extends HookConsumerWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('ページ一覧表示'),
+            Text(compact ? 'ページ一覧' : 'ページ一覧表示'),
             SizedBox(
               width: 4.r,
             ),
@@ -81,7 +84,9 @@ class MangaGridPage extends HookConsumerWidget {
                 .read(mangaProvider(mangaId).notifier)
                 .reorderPage(newOrder.whereType<MangaPageId>().toList(), 0, 0);
           },
-          longPressDelay: Duration.zero,
+          // スマホ幅は指で操作するので、触れてすぐ動かすと一覧をスクロールできない。
+          // 長押ししてから並べ替える
+          longPressDelay: compact ? kLongPressTimeout : Duration.zero,
           children: generatedChildren,
           builder: (children) {
             return Directionality(

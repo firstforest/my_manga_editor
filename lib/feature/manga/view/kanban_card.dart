@@ -56,9 +56,13 @@ class _TagRow extends StatelessWidget {
 }
 
 class KanbanCard extends ConsumerWidget {
-  const KanbanCard({super.key, required this.manga});
+  const KanbanCard({super.key, required this.manga, this.compact = false});
 
   final Manga manga;
+
+  /// スマホ幅の一覧に置くとき true。ドラッグで列を動かす代わりに、
+  /// 状態の変更と削除をカードのメニューから行う
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,6 +71,9 @@ class KanbanCard extends ConsumerWidget {
     final pageCount = ref.watch(mangaPageCountProvider(manga.id)) ?? 0;
 
     final card = _buildCard(context, ref, delta, pageCount);
+    if (compact) {
+      return card;
+    }
 
     return Draggable<String>(
       data: manga.id.id,
@@ -116,29 +123,40 @@ class KanbanCard extends ConsumerWidget {
           ),
           // 削除ボタンは本体のボタンの中に入れ子にすると、スクリーンリーダーで
           // 単独のボタンとして届かなくなるので、本体の外に重ねる
-          Positioned(
-            top: 12,
-            right: 12,
-            child: SizedBox(
-              width: _deleteButtonSize,
-              height: _deleteButtonSize,
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                iconSize: 16,
-                onPressed: () {
-                  ref.read(mangaProvider(manga.id).notifier).delete();
-                },
-                tooltip: '作品を削除',
-                icon: const Icon(Icons.delete, size: 16),
+          if (compact)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: _CardMenuButton(manga: manga),
+            )
+          else
+            Positioned(
+              top: 12,
+              right: 12,
+              child: SizedBox(
+                width: _deleteButtonSize,
+                height: _deleteButtonSize,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  iconSize: 16,
+                  onPressed: () {
+                    ref.read(mangaProvider(manga.id).notifier).delete();
+                  },
+                  tooltip: '作品を削除',
+                  icon: const Icon(Icons.delete, size: 16),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
   }
 
   static const _deleteButtonSize = 24.0;
+
+  /// メニューボタン (48) をカードの右上の角に置いたとき、本文の余白 (12) を
+  /// 除いて作品名の右に空ける幅
+  static const _menuButtonInset = 36.0;
 
   String _semanticsValue(int pageCount) {
     final pages = 'ページ数: $pageCount';
@@ -168,9 +186,9 @@ class KanbanCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                // 上に重ねる削除ボタンの場所を空けておく
-                const SizedBox(
-                  width: _deleteButtonSize,
+                // 上に重ねるボタンの場所を空けておく
+                SizedBox(
+                  width: compact ? _menuButtonInset : _deleteButtonSize,
                   height: _deleteButtonSize,
                 ),
               ],
@@ -200,6 +218,82 @@ class KanbanCard extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+enum _CardAction { idea, inProgress, complete, delete }
+
+/// スマホ幅のカードの右上に置くメニュー。状態の変更と削除をまとめる
+class _CardMenuButton extends ConsumerWidget {
+  const _CardMenuButton({required this.manga});
+
+  final Manga manga;
+
+  static const _statusLabels = {
+    MangaStatus.idea: 'アイデアへ移す',
+    MangaStatus.inProgress: '制作中へ移す',
+    MangaStatus.complete: '完成へ移す',
+  };
+
+  static const _statusActions = {
+    MangaStatus.idea: _CardAction.idea,
+    MangaStatus.inProgress: _CardAction.inProgress,
+    MangaStatus.complete: _CardAction.complete,
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Notifier は操作の時点で読む。表示中に読んだものは、メニューを開いている間に
+    // provider が破棄されて使えなくなっていることがある
+    MangaNotifier notifier() => ref.read(mangaProvider(manga.id).notifier);
+    return PopupMenuButton<_CardAction>(
+      tooltip: '作品の操作',
+      icon: const Icon(Icons.more_vert),
+      onSelected: (action) async {
+        switch (action) {
+          case _CardAction.idea:
+            notifier().updateStatus(MangaStatus.idea);
+          case _CardAction.inProgress:
+            notifier().updateStatus(MangaStatus.inProgress);
+          case _CardAction.complete:
+            notifier().updateStatus(MangaStatus.complete);
+          case _CardAction.delete:
+            // 指で押すと隣のカードを開くつもりで押し間違えやすいので、消す前に確かめる
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                content: Text('「${manga.name}」を削除します'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text('キャンセル'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text('削除'),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed == true && context.mounted) {
+              notifier().delete();
+            }
+        }
+      },
+      itemBuilder: (context) => [
+        for (final status in MangaStatus.values)
+          if (status != manga.status)
+            PopupMenuItem(
+              value: _statusActions[status],
+              child: Text(_statusLabels[status]!),
+            ),
+        const PopupMenuDivider(),
+        const PopupMenuItem(
+          value: _CardAction.delete,
+          child: Text('作品を削除'),
+        ),
+      ],
     );
   }
 }

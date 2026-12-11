@@ -321,7 +321,7 @@ class _MemoSheet extends StatelessWidget {
   final MangaId mangaId;
   final DeltaId memoDeltaId;
 
-  /// false なら紙の高さを決めず、書いた分だけ伸ばす
+  /// false なら紙の高さを決めず、書いた分だけ伸ばす (空なら 1 行分まで縮める)
   final bool scrollable;
 
   @override
@@ -333,6 +333,7 @@ class _MemoSheet extends StatelessWidget {
         deltaId: memoDeltaId,
         placeholder: 'このページで描きたいこと',
         scrollable: scrollable,
+        dense: !scrollable,
       ),
     );
   }
@@ -493,7 +494,7 @@ enum _SceneUnitAction {
   remove,
 }
 
-class _SceneUnitWidget extends HookWidget {
+class _SceneUnitWidget extends HookConsumerWidget {
   const _SceneUnitWidget({
     required this.mangaId,
     required this.sceneUnit,
@@ -509,13 +510,14 @@ class _SceneUnitWidget extends HookWidget {
   final int index;
   final int unitCount;
 
-  /// true ならセリフとト書きを横ではなく縦に並べる
+  /// true ならスマホ向けに詰めて置く。セリフの下にト書きを置き、空のト書きは
+  /// 「＋ ト書き」の 1 行にたたむ。並べ替えはつまみではなくメニューから行う
   final bool stacked;
   final SceneUnitDragData dragData;
   final ValueChanged<_SceneUnitAction> onAction;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final dragging = useState(false);
     return Opacity(
       opacity: dragging.value ? 0.4 : 1,
@@ -530,54 +532,112 @@ class _SceneUnitWidget extends HookWidget {
                 )
               : null,
         ),
-        child: _buildContent(AppTokens.of(context), dragging),
+        child: stacked
+            ? _buildStacked(context, ref)
+            : _buildSideBySide(AppTokens.of(context), dragging),
       ),
     );
   }
 
-  Widget _buildContent(AppTokens tokens, ValueNotifier<bool> dragging) {
-    final dialogues = PaperSheet(
-      color: tokens.dialogueField,
-      outlined: false,
-      child: _QuillTextAreaWidget(
-        key: ValueKey(sceneUnit.dialoguesDeltaId),
-        mangaId: mangaId,
-        deltaId: sceneUnit.dialoguesDeltaId,
-        placeholder: 'セリフ',
-        scrollable: false,
+  Widget _dialogues(AppTokens tokens, {bool dense = false}) => PaperSheet(
+        color: tokens.dialogueField,
+        outlined: false,
+        child: _QuillTextAreaWidget(
+          key: ValueKey(sceneUnit.dialoguesDeltaId),
+          mangaId: mangaId,
+          deltaId: sceneUnit.dialoguesDeltaId,
+          placeholder: 'セリフ',
+          scrollable: false,
+          dense: dense,
+        ),
+      );
+
+  Widget _stageDirection(AppTokens tokens,
+          {bool dense = false, bool autofocus = false}) =>
+      PaperSheet(
+        color: tokens.directionField,
+        outlined: false,
+        child: _QuillTextAreaWidget(
+          key: ValueKey(sceneUnit.stageDirectionDeltaId),
+          mangaId: mangaId,
+          deltaId: sceneUnit.stageDirectionDeltaId,
+          placeholder: 'ト書き',
+          scrollable: false,
+          dense: dense,
+          autofocus: autofocus,
+        ),
+      );
+
+  Widget _buildStacked(BuildContext context, WidgetRef ref) {
+    final tokens = AppTokens.of(context);
+    final hasStageDirection = ref.watch(
+      deltaProvider(mangaId, sceneUnit.stageDirectionDeltaId).select(
+        (value) => switch (value.value) {
+          final Delta delta => deltaToPlainText(delta).trim().isNotEmpty,
+          null => false,
+        },
       ),
     );
-    final stageDirection = PaperSheet(
-      color: tokens.directionField,
-      outlined: false,
-      child: _QuillTextAreaWidget(
-        key: ValueKey(sceneUnit.stageDirectionDeltaId),
-        mangaId: mangaId,
-        deltaId: sceneUnit.stageDirectionDeltaId,
-        placeholder: 'ト書き',
-        scrollable: false,
-      ),
+    // 一度出したト書き欄は、書いている途中で空になっても閉じない
+    // (閉じると入力中の欄が消えてキーボードも閉じる)
+    final stageDirectionShown = useState(hasStageDirection);
+    final openedByTap = useState(false);
+    useEffect(() {
+      if (hasStageDirection) {
+        stageDirectionShown.value = true;
+      }
+      return null;
+    }, [hasStageDirection]);
+    final showStageDirection = hasStageDirection || stageDirectionShown.value;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _dialogues(tokens, dense: true),
+              const Divider(height: 1, thickness: 1),
+              if (showStageDirection)
+                _stageDirection(
+                  tokens,
+                  dense: true,
+                  autofocus: openedByTap.value,
+                )
+              else
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      openedByTap.value = true;
+                      stageDirectionShown.value = true;
+                    },
+                    icon: const Icon(Icons.add, size: 16),
+                    label: const Text('ト書き'),
+                    style: TextButton.styleFrom(
+                      foregroundColor:
+                          Theme.of(context).colorScheme.onSurfaceVariant,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        _buildMenu(includeRemove: true),
+      ],
     );
+  }
+
+  Widget _buildSideBySide(AppTokens tokens, ValueNotifier<bool> dragging) {
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (stacked)
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  dialogues,
-                  const Divider(height: 1, thickness: 1),
-                  Expanded(child: stageDirection),
-                ],
-              ),
-            )
-          else ...[
-            Expanded(flex: 3, child: dialogues),
-            const VerticalDivider(width: 1, thickness: 1),
-            Expanded(flex: 2, child: stageDirection),
-          ],
+          Expanded(flex: 3, child: _dialogues(tokens)),
+          const VerticalDivider(width: 1, thickness: 1),
+          Expanded(flex: 2, child: _stageDirection(tokens)),
           // 操作の列は紙の余白に置く（書き込む欄に見えないよう塗らない）
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -585,46 +645,8 @@ class _SceneUnitWidget extends HookWidget {
               SceneUnitDragHandle(
                 data: dragData,
                 onDragging: (value) => dragging.value = value,
-                longPress: stacked,
               ),
-              PopupMenuButton<_SceneUnitAction>(
-                icon: const Icon(Icons.more_vert, size: 16),
-                tooltip: 'カットの操作',
-                onSelected: onAction,
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: _SceneUnitAction.insertAbove,
-                    child: ListTile(
-                      leading: Icon(Icons.vertical_align_top),
-                      title: Text('上にカットを挿入'),
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: _SceneUnitAction.insertBelow,
-                    child: ListTile(
-                      leading: Icon(Icons.vertical_align_bottom),
-                      title: Text('下にカットを挿入'),
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  PopupMenuItem(
-                    value: _SceneUnitAction.moveUp,
-                    enabled: index > 0,
-                    child: const ListTile(
-                      leading: Icon(Icons.arrow_upward),
-                      title: Text('上へ移動'),
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: _SceneUnitAction.moveDown,
-                    enabled: index < unitCount - 1,
-                    child: const ListTile(
-                      leading: Icon(Icons.arrow_downward),
-                      title: Text('下へ移動'),
-                    ),
-                  ),
-                ],
-              ),
+              _buildMenu(includeRemove: false),
               if (unitCount > 1)
                 IconButton(
                   onPressed: () => onAction(_SceneUnitAction.remove),
@@ -635,6 +657,57 @@ class _SceneUnitWidget extends HookWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMenu({required bool includeRemove}) {
+    return PopupMenuButton<_SceneUnitAction>(
+      icon: const Icon(Icons.more_vert, size: 16),
+      tooltip: 'カットの操作',
+      onSelected: onAction,
+      itemBuilder: (context) => [
+        const PopupMenuItem(
+          value: _SceneUnitAction.insertAbove,
+          child: ListTile(
+            leading: Icon(Icons.vertical_align_top),
+            title: Text('上にカットを挿入'),
+          ),
+        ),
+        const PopupMenuItem(
+          value: _SceneUnitAction.insertBelow,
+          child: ListTile(
+            leading: Icon(Icons.vertical_align_bottom),
+            title: Text('下にカットを挿入'),
+          ),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: _SceneUnitAction.moveUp,
+          enabled: index > 0,
+          child: const ListTile(
+            leading: Icon(Icons.arrow_upward),
+            title: Text('上へ移動'),
+          ),
+        ),
+        PopupMenuItem(
+          value: _SceneUnitAction.moveDown,
+          enabled: index < unitCount - 1,
+          child: const ListTile(
+            leading: Icon(Icons.arrow_downward),
+            title: Text('下へ移動'),
+          ),
+        ),
+        if (includeRemove && unitCount > 1) ...[
+          const PopupMenuDivider(),
+          const PopupMenuItem(
+            value: _SceneUnitAction.remove,
+            child: ListTile(
+              leading: Icon(Icons.close),
+              title: Text('カットを削除'),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -653,12 +726,18 @@ class _QuillTextAreaWidget extends HookConsumerWidget {
     required this.deltaId,
     this.placeholder,
     this.scrollable = true,
+    this.dense = false,
+    this.autofocus = false,
   });
 
   final MangaId mangaId;
   final DeltaId deltaId;
   final String? placeholder;
   final bool scrollable;
+
+  /// true なら空でも 1 行分の高さまで縮め、上下の余白も詰める
+  final bool dense;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -673,6 +752,8 @@ class _QuillTextAreaWidget extends HookConsumerWidget {
           placeholder: placeholder,
           initialDelta: value,
           scrollable: scrollable,
+          dense: dense,
+          autofocus: autofocus,
           onTextChanged: onTextChanged),
       _ => SizedBox.shrink(),
     };
@@ -685,12 +766,16 @@ class _QuillEditor extends HookWidget {
     required this.initialDelta,
     required this.onTextChanged,
     this.scrollable = true,
+    this.dense = false,
+    this.autofocus = false,
   });
 
   final String? placeholder;
   final Delta? initialDelta;
   final Function(Delta delta) onTextChanged;
   final bool scrollable;
+  final bool dense;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -708,7 +793,8 @@ class _QuillEditor extends HookWidget {
       };
     }, []);
 
-    final padding = EdgeInsets.symmetric(horizontal: 16.r, vertical: 8.r);
+    final padding = EdgeInsets.symmetric(
+        horizontal: dense ? 12.r : 16.r, vertical: dense ? 4.r : 8.r);
     final editor = QuillTextFieldSemantics(
       controller: quillController,
       focusNode: focusNode,
@@ -724,7 +810,8 @@ class _QuillEditor extends HookWidget {
             padding: scrollable ? padding : EdgeInsets.zero,
             scrollable: scrollable,
             maxHeight: scrollable ? 300.r : null,
-            minHeight: scrollable ? null : 60.r,
+            minHeight: scrollable || dense ? null : 60.r,
+            autoFocus: autofocus,
           )),
     );
     if (scrollable) {

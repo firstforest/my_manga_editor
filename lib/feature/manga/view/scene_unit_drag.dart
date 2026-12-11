@@ -162,14 +162,9 @@ class SceneUnitDragHandle extends StatelessWidget {
     super.key,
     required this.data,
     this.onDragging,
-    this.longPress = false,
   });
 
   final SceneUnitDragData data;
-
-  /// true なら長押ししてからドラッグを始める。指でスクロールするときに
-  /// つまみに触れただけでカットを持ち上げないようにする
-  final bool longPress;
 
   /// ドラッグの開始・終了を伝える（元の位置を薄く表示するため）
   final ValueChanged<bool>? onDragging;
@@ -184,34 +179,20 @@ class SceneUnitDragHandle extends StatelessWidget {
 
     final icon = Icon(Icons.drag_indicator,
         size: 16.r, color: Theme.of(context).colorScheme.onSurfaceVariant);
-    final child = Tooltip(
-      message: longPress ? '長押ししてカットを移動' : 'ドラッグしてカットを移動',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.grab,
-        child: Padding(padding: EdgeInsets.all(4.r), child: icon),
-      ),
-    );
-    final feedback = _SceneUnitDragFeedback(data: data);
-    final childWhenDragging = Opacity(opacity: 0.3, child: icon);
-    if (longPress) {
-      return LongPressDraggable<SceneUnitDragData>(
-        data: data,
-        dragAnchorStrategy: pointerDragAnchorStrategy,
-        feedback: feedback,
-        childWhenDragging: childWhenDragging,
-        onDragStarted: () => setDragging(true),
-        onDragEnd: (_) => setDragging(false),
-        child: child,
-      );
-    }
     return Draggable<SceneUnitDragData>(
       data: data,
       dragAnchorStrategy: pointerDragAnchorStrategy,
-      feedback: feedback,
-      childWhenDragging: childWhenDragging,
+      feedback: _SceneUnitDragFeedback(data: data),
+      childWhenDragging: Opacity(opacity: 0.3, child: icon),
       onDragStarted: () => setDragging(true),
       onDragEnd: (_) => setDragging(false),
-      child: child,
+      child: Tooltip(
+        message: 'ドラッグしてカットを移動',
+        child: MouseRegion(
+          cursor: SystemMouseCursors.grab,
+          child: Padding(padding: EdgeInsets.all(4.r), child: icon),
+        ),
+      ),
     );
   }
 }

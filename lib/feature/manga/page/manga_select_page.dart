@@ -4,6 +4,7 @@ import 'package:my_manga_editor_data/model/manga.dart';
 import 'package:my_manga_editor/feature/app_info/view/app_info_dialog.dart';
 import 'package:my_manga_editor/feature/manga/provider/manga_creator.dart';
 import 'package:my_manga_editor/feature/manga/provider/tag_providers.dart';
+import 'package:my_manga_editor/feature/manga/ui_model/tag_filter.dart';
 import 'package:my_manga_editor/feature/manga/view/kanban_column.dart';
 import 'package:my_manga_editor/feature/manga/view/kanban_card.dart';
 import 'package:my_manga_editor/feature/manga/view/tag_filter_bar.dart';

@@ -6,7 +6,6 @@
 
 import 'dart:async' as _i3;
 
-import 'package:firebase_auth/firebase_auth.dart' as _i10;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i7;
 import 'package:my_manga_editor_data/service/connectivity_service.dart' as _i11;
@@ -21,6 +20,8 @@ import 'package:my_manga_editor_data/service/firebase/model/cloud_manga.dart'
     as _i5;
 import 'package:my_manga_editor_data/service/firebase/model/cloud_manga_page.dart'
     as _i6;
+import 'package:my_manga_editor_data/service/firebase/model/cloud_user.dart'
+    as _i10;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -509,11 +510,11 @@ class MockFirebaseService extends _i1.Mock implements _i2.FirebaseService {
 /// See the documentation for Mockito's code generation for more information.
 class MockAuthService extends _i1.Mock implements _i9.AuthService {
   @override
-  _i3.Stream<_i10.User?> get authStateChanges => (super.noSuchMethod(
+  _i3.Stream<_i10.CloudUser?> get authStateChanges => (super.noSuchMethod(
         Invocation.getter(#authStateChanges),
-        returnValue: _i3.Stream<_i10.User?>.empty(),
-        returnValueForMissingStub: _i3.Stream<_i10.User?>.empty(),
-      ) as _i3.Stream<_i10.User?>);
+        returnValue: _i3.Stream<_i10.CloudUser?>.empty(),
+        returnValueForMissingStub: _i3.Stream<_i10.CloudUser?>.empty(),
+      ) as _i3.Stream<_i10.CloudUser?>);
 
   @override
   bool get isSignedIn => (super.noSuchMethod(
@@ -533,24 +534,24 @@ class MockAuthService extends _i1.Mock implements _i9.AuthService {
       ) as _i3.Future<void>);
 
   @override
-  _i3.Future<_i10.User?> signInAnonymously() => (super.noSuchMethod(
+  _i3.Future<_i10.CloudUser?> signInAnonymously() => (super.noSuchMethod(
         Invocation.method(
           #signInAnonymously,
           [],
         ),
-        returnValue: _i3.Future<_i10.User?>.value(),
-        returnValueForMissingStub: _i3.Future<_i10.User?>.value(),
-      ) as _i3.Future<_i10.User?>);
+        returnValue: _i3.Future<_i10.CloudUser?>.value(),
+        returnValueForMissingStub: _i3.Future<_i10.CloudUser?>.value(),
+      ) as _i3.Future<_i10.CloudUser?>);
 
   @override
-  _i3.Future<_i10.User?> signInWithGoogle() => (super.noSuchMethod(
+  _i3.Future<_i10.CloudUser?> signInWithGoogle() => (super.noSuchMethod(
         Invocation.method(
           #signInWithGoogle,
           [],
         ),
-        returnValue: _i3.Future<_i10.User?>.value(),
-        returnValueForMissingStub: _i3.Future<_i10.User?>.value(),
-      ) as _i3.Future<_i10.User?>);
+        returnValue: _i3.Future<_i10.CloudUser?>.value(),
+        returnValueForMissingStub: _i3.Future<_i10.CloudUser?>.value(),
+      ) as _i3.Future<_i10.CloudUser?>);
 
   @override
   _i3.Future<void> signOut() => (super.noSuchMethod(

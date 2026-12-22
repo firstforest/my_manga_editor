@@ -94,6 +94,15 @@ class MangaNotifier extends _$MangaNotifier {
         );
   }
 
+  /// [deltaId] に空白以外の文字が書かれているか。保存済みの内容で判定する
+  Future<bool> hasText(DeltaId deltaId) async {
+    final delta = await ref
+        .read(mangaRepositoryProvider)
+        .getDeltaStream(id, deltaId)
+        .first;
+    return delta != null && deltaToPlainText(delta).trim().isNotEmpty;
+  }
+
   Future<void> updateName(String value) async {
     await ref.read(mangaRepositoryProvider).updateMangaName(id, value);
   }

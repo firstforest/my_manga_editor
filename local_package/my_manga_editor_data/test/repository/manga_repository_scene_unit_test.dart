@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -10,12 +9,12 @@ import 'package:my_manga_editor_data/service/firebase/firebase_service.dart';
 import 'package:my_manga_editor_data/repository/exceptions.dart';
 import 'package:my_manga_editor_data/service/firebase/model/cloud_delta.dart';
 import 'package:my_manga_editor_data/service/firebase/model/cloud_manga_page.dart';
+import 'package:my_manga_editor_data/service/firebase/model/cloud_user.dart';
 
 @GenerateNiceMocks([
   MockSpec<FirebaseService>(),
   MockSpec<AuthService>(),
   MockSpec<ConnectivityService>(),
-  MockSpec<User>(),
   MockSpec<FirebaseBatchWrapper>(),
 ])
 import 'manga_repository_scene_unit_test.mocks.dart';
@@ -51,9 +50,8 @@ void main() {
         .thenAnswer((_) => const Stream<bool>.empty());
     when(connectivity.isOnline()).thenAnswer((_) async => true);
 
-    final user = MockUser();
-    when(user.uid).thenReturn('uid');
-    when(auth.currentUser).thenReturn(user);
+    when(auth.currentUser)
+        .thenReturn(const CloudUser(uid: 'uid', isAnonymous: false));
 
     when(firebase.fetchMangaPage('mid', 'pid')).thenAnswer(
         (_) async => _cloudPage([_unit('a'), _unit('b'), _unit('c')]));

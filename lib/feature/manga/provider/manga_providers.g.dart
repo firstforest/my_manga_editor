@@ -301,7 +301,7 @@ final class MangaNotifierProvider
   }
 }
 
-String _$mangaNotifierHash() => r'a947f350d7eb75c00521a45fc3108ca832e221ed';
+String _$mangaNotifierHash() => r'13cfb14b14061521c8a1c406eebb2bd88fe2fc38';
 
 final class MangaNotifierFamily extends $Family
     with

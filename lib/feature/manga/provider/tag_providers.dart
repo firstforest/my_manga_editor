@@ -1,23 +1,10 @@
 import 'package:collection/collection.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:my_manga_editor/feature/manga/provider/manga_providers.dart';
+import 'package:my_manga_editor/feature/manga/ui_model/tag_filter.dart';
 import 'package:my_manga_editor_data/model/manga.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'tag_providers.freezed.dart';
 part 'tag_providers.g.dart';
-
-/// 作品一覧の絞り込み条件。
-///
-/// 「すべて」と「タグなし」という 2 種類の "無い" を `String?` の
-/// null / 空文字に押し込むと分岐を読み違えるため union で持つ。
-/// 複数タグの同時選択が必要になったら `tags(List<String>)` を足す。
-@freezed
-sealed class TagFilter with _$TagFilter {
-  const factory TagFilter.all() = TagFilterAll;
-  const factory TagFilter.untagged() = TagFilterUntagged;
-  const factory TagFilter.tag(String name) = TagFilterTag;
-}
 
 /// 全作品に付いているタグを平坦化し、重複を除いて昇順に並べたもの。
 ///

@@ -8,12 +8,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:my_manga_editor_data/model/manga.dart';
 import 'package:my_manga_editor/widgets/quill_text_field_semantics.dart';
 import 'package:my_manga_editor/feature/manga/provider/manga_providers.dart';
+import 'package:my_manga_editor/feature/manga/ui_model/scene_unit_drag_data.dart';
 import 'package:my_manga_editor/feature/manga/view/copy_page_dialogues.dart';
 import 'package:my_manga_editor/feature/manga/view/page_menu_button.dart';
 import 'package:my_manga_editor/feature/manga/view/scene_unit_drag.dart';
 import 'package:my_manga_editor_common/delta_text.dart';
 import 'package:my_manga_editor_common/logger.dart';
-import 'package:my_manga_editor_data/repository/manga_repository.dart';
 import 'package:my_manga_editor/hooks/quill_controller_hook.dart';
 import 'package:my_manga_editor/theme/app_theme.dart';
 import 'package:my_manga_editor/widgets/paper_sheet.dart';
@@ -213,20 +213,16 @@ class _PageLayout extends HookConsumerWidget {
 
   Future<void> _onSceneUnitDrop(BuildContext context, WidgetRef ref,
       SceneUnitDragData data, int toIndex) async {
-    // ref は await をまたぐ前にまとめて読む（その間に画面が閉じられると StateError になるため）。
-    // Notifier は待っている間に破棄されうるので、container から移動の直前に読み直す
+    // ref は await をまたぐと使えないことがある（その間に画面が閉じられると StateError になる）。
+    // Notifier も待っている間に破棄されうるので、container から使う直前に読み直す
     final messenger = ScaffoldMessenger.of(context);
     final container = ProviderScope.containerOf(context);
-    final repository = ref.read(mangaRepositoryProvider);
 
     try {
       if (data.removesSourcePageWhenMovedTo(mangaPageId)) {
-        // 元ページは画面外で provider が破棄されていることがあるので、Repository から直接読む
-        final memo = await repository
-            .getDeltaStream(data.mangaId, data.memoDeltaId)
-            .first;
-        final hasMemo =
-            memo != null && deltaToPlainText(memo).trim().isNotEmpty;
+        final hasMemo = await container
+            .read(mangaProvider(data.mangaId).notifier)
+            .hasText(data.memoDeltaId);
         if (hasMemo) {
           if (!context.mounted) return;
           final confirmed = await showDialog<bool>(

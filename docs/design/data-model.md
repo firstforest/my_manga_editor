@@ -70,6 +70,16 @@ extension type DeltaId(String id) {}
 - **MangaStartPage** — `left` / `right` (読み方向。`reverted` getter で反転)
 - **MangaStatus** — `idea` / `inProgress` / `complete`
 
+### AppUser
+
+ログイン中の利用者。`AuthRepository` が `CloudUser` から変換する。
+
+| フィールド | 型 | 説明 |
+|---|---|---|
+| id | `String` | 利用者の識別子 |
+| isAnonymous | `bool` | 匿名ログインか |
+| displayName / email / photoUrl | `String?` | プロフィール |
+
 ## クラウドモデル (Firestore 永続化層)
 
 ### CloudManga
@@ -86,7 +96,7 @@ Firestore `mangas/{mangaId}` ドキュメント。
 | createdAt | `DateTime` | 作成日時 |
 | updatedAt | `DateTime` | 更新日時 |
 | ideaMemoDeltaId | `String?` | アイデアメモ Delta の参照 |
-| editLock | `EditLock?` | 編集ロック (埋め込み) |
+| editLock | `CloudEditLock?` | 編集ロック (埋め込み) |
 | status | `String?` | ステータス文字列 |
 | tags | `List<String>?` | タグ配列。フィールド欠損・null はいずれも「タグなし」として読む |
 
@@ -122,7 +132,7 @@ Firestore `mangas/{mangaId}/deltas/{deltaId}` ドキュメント。Flutter Quill
 | createdAt | `DateTime` | 作成日時 |
 | updatedAt | `DateTime` | 更新日時 |
 
-### EditLock
+### CloudEditLock
 
 CloudManga に埋め込まれる同時編集防止用ロック。
 
@@ -294,9 +304,9 @@ Firestore ドキュメント (JSON Map)
 ```
 UI (lib/feature/)
   ↓ Riverpod Provider
-ViewModel (Notifier)
+Notifier
   ↓
-Repository (MangaRepository / AuthRepository / SettingRepository / AiRepository)
+Repository (MangaRepository / AuthRepository / AppConfigRepository)
   ↓
 Service (FirebaseService / AuthService / LockManager)
   ↓

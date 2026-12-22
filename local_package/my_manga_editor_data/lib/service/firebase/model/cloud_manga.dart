@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:my_manga_editor_data/service/firebase/model/edit_lock.dart';
+import 'package:my_manga_editor_data/service/firebase/model/cloud_edit_lock.dart';
 
 part 'cloud_manga.freezed.dart';
 part 'cloud_manga.g.dart';
@@ -15,7 +15,7 @@ abstract class CloudManga with _$CloudManga {
     required DateTime createdAt, // Creation timestamp
     required DateTime updatedAt, // Last modification timestamp
     String? ideaMemoDeltaId, // CloudDelta document ID for ideaMemo
-    @JsonKey(name: 'editLock') EditLock? editLock, // Optional edit lock
+    @JsonKey(name: 'editLock') CloudEditLock? editLock, // Optional edit lock
     String? status, // Manga status: 'idea', 'inProgress', 'complete'
     List<String>? tags, // Tags attached to the manga (null/absent = no tags)
   }) = _CloudManga;
@@ -69,7 +69,7 @@ extension CloudMangaExt on CloudManga {
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? now,
       ideaMemoDeltaId: data['ideaMemoDeltaId'] as String?,
       editLock: data['editLock'] != null
-          ? EditLock.fromJson(data['editLock'] as Map<String, dynamic>)
+          ? CloudEditLock.fromJson(data['editLock'] as Map<String, dynamic>)
           : null,
       status: data['status'] as String?,
       // tags フィールドを持たない旧ドキュメントは null のまま読み、

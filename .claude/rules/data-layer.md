@@ -42,6 +42,13 @@ Defined in `model/manga.dart`:
 - Connectivity monitoring via `ConnectivityService` (`connectivity_plus`); it only publishes online status through `watchOnlineStatus`
 - Converts between `CloudManga`/`CloudMangaPage`/`CloudDelta` (Firestore) and `Manga`/`MangaPage` (domain)
 
+## モデルの境界
+
+- ドメインモデルは `model/`、Service 用モデルは `service/firebase/model/` に置き、名前を `Cloud` で始める
+- 変換は Repository だけが行い、`repository/mapper/` に置く。Repository の公開 API に Service 用モデルや Firebase の型を出さない
+- Service は `FirebaseException` などの SDK の例外を自前の例外 (`FirebaseServiceException` / `AuthServiceException`) に包み、Repository が `repository/exceptions.dart` の例外に変換する
+- `my_manga_editor_data.dart` から Service と Service 用モデルを export しない
+
 ## 配列フィールドの更新
 
 `CloudManga.tags` のような順序を持たない配列フィールドは、**配列全体を read-modify-write しない**。
@@ -60,4 +67,4 @@ Repository がページを読んで配列全体を書き戻す。同じページ
 ## Edit Lock System
 - `LockManager` implements a per-manga lock via Firestore transactions. アプリからは呼ばれていないので、同時編集が防がれている前提で書かない
 - Lock duration: 60s, heartbeat: 30s, tracked by device ID
-- `EditLock` embedded in CloudManga document
+- `CloudEditLock` embedded in CloudManga document

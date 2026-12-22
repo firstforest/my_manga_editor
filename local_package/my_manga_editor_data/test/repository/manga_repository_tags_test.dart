@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -10,12 +9,12 @@ import 'package:my_manga_editor_data/service/connectivity_service.dart';
 import 'package:my_manga_editor_data/service/firebase/auth_service.dart';
 import 'package:my_manga_editor_data/service/firebase/firebase_service.dart';
 import 'package:my_manga_editor_data/service/firebase/model/cloud_manga.dart';
+import 'package:my_manga_editor_data/service/firebase/model/cloud_user.dart';
 
 @GenerateNiceMocks([
   MockSpec<FirebaseService>(),
   MockSpec<AuthService>(),
   MockSpec<ConnectivityService>(),
-  MockSpec<User>(),
 ])
 import 'manga_repository_tags_test.mocks.dart';
 
@@ -49,9 +48,8 @@ void main() {
         .thenAnswer((_) => const Stream<bool>.empty());
     when(connectivity.isOnline()).thenAnswer((_) async => true);
 
-    final user = MockUser();
-    when(user.uid).thenReturn('uid');
-    when(auth.currentUser).thenReturn(user);
+    when(auth.currentUser)
+        .thenReturn(const CloudUser(uid: 'uid', isAnonymous: false));
 
     // 上限判定のために読む現在のタグ。既定はタグなし
     when(firebase.fetchManga('mid')).thenAnswer((_) async => _cloudManga());
@@ -151,6 +149,17 @@ void main() {
           isA<repo_exceptions.StorageException>()
               .having((e) => e.code, 'code', 'unavailable'),
         ),
+      );
+    });
+
+    test('権限エラーは PermissionException に変換する', () async {
+      when(firebase.addMangaTag(any, any)).thenThrow(
+        FirebaseServiceException('denied', code: 'permission-denied'),
+      );
+
+      await expectLater(
+        () => repository.addTag(MangaId('mid'), '商業'),
+        throwsA(isA<repo_exceptions.PermissionException>()),
       );
     });
 

@@ -1,6 +1,6 @@
 ---
 name: verify
-description: 変更したパッケージの analyze・test・コード生成の漏れをまとめて確認し、PR を作る前ならそのまま /code-review までつなぐ。コミットする前、PR を作る前、「確認して」「テスト通る？」「CI 通りそう？」と聞かれたときに使う。
+description: 変更したパッケージの format・analyze・test・コード生成の漏れをまとめて確認し、PR を作る前ならそのまま /code-review までつなぐ。コミットする前、PR を作る前、「確認して」「テスト通る？」「CI 通りそう？」と聞かれたときに使う。
 ---
 
 # verify
@@ -38,14 +38,17 @@ dart run build_runner build -d
 を実行する ([.claude/rules/code-generation.md](../../rules/code-generation.md))。
 実行後に生成ファイルの差分が出たら、生成し忘れていたということ。差分をコミット対象に含め、報告に書く。
 
-## 3. analyze と test
+## 3. format・analyze・test
 
 対象パッケージごとに、そのディレクトリで実行する (`flutter analyze` / `flutter test` はカレントパッケージしか見ない)。
 
 ```bash
+dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
 ```
+
+format で差分が出たら `dart format lib test` で整形し、差分をコミット対象に含める。
 
 失敗したら原因を直して再実行する。直すときの禁止事項:
 
@@ -66,6 +69,7 @@ flutter test
 | 確認 | パッケージ | 結果 |
 |---|---|---|
 | build_runner | data | 差分なし |
+| format | root | 差分なし |
 | analyze | root | No issues found |
 | test | root | All tests passed (114) |
 | CHANGELOG | - | 追記済み |
@@ -76,7 +80,7 @@ flutter test
 ## 6. レビュー (PR を作る前だけ)
 
 PR を作る前に呼ばれたときは、1〜5 がすべて通ってから続けて `/code-review high` を実行する。
-スキーマ移行・`firestore.rules`・認証に触れる変更は `/code-review ultra` も検討する (AGENTS.md の「検証とレビュー」)。
+スキーマ移行・`firestore.rules`・認証に触れる変更では、報告の中で `/code-review ultra` の実行をユーザーに提案する (AGENTS.md の「検証とレビュー」)。
 
 - 指摘に対応したらコードが変わるので、1〜5 をやり直してから PR を作る
 - 対応しない指摘は、理由を PR 本文の「リスクと戻し方」に書く

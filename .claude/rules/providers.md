@@ -8,10 +8,8 @@ paths:
 # Riverpod Provider Patterns
 
 - `@riverpod` (function-style) for streams/futures: `allMangaList`, `mangaPageIdList`, `onlineStatus`
-- `@Riverpod(keepAlive: true)` for persistent state: `MangaRepository`, `FirebaseService`
+- `@Riverpod(keepAlive: true)` for persistent state: `MangaRepository`, `ConnectivityService`
 - `@riverpod` class notifiers for complex UI state: `TagFilterNotifier`
 
 ## Testing Providers
-- Tests in `test/feature/manga/provider/` using Mockito with `@GenerateNiceMocks`
-- Uses `ProviderContainer` for Riverpod provider isolation
-- `fake_cloud_firestore` package available for Firestore mocking
+- テストの書き方（モックの方針・`ProviderContainer` の扱い）は [testing.md](./testing.md) に従う

@@ -11,11 +11,13 @@ paths:
 ## Firestore Schema
 ```
 users/{userId}/mangas/{mangaId}           → CloudManga (name, startPageDirection, editLock, tags)
-users/{userId}/mangas/{mangaId}/pages/    → CloudMangaPage (pageIndex)
+users/{userId}/mangas/{mangaId}/pages/    → CloudMangaPage (pageIndex, memoDeltaId, sceneUnits)
 users/{userId}/mangas/{mangaId}/deltas/   → CloudDelta (ops, fieldName, pageId?)
 ```
 
 Deltas are stored in a **separate `deltas` subcollection** (not embedded in parent documents). Each CloudDelta has a `fieldName` ('ideaMemo', 'memoDelta', 'stageDirectionDelta', 'dialoguesDelta') and optional `pageId` for page-level deltas.
+
+セリフとト書きの Delta は `sceneUnits` の各要素 (`{dialoguesDeltaId, stageDirectionDeltaId}`) から参照する。ページ直下の `dialoguesDeltaId` / `stageDirectionDeltaId` は v1 の旧フィールドで、読み取り専用。
 
 ## Schema Migration (スキーマ変更時の必須手順)
 
@@ -37,12 +39,12 @@ Defined in `model/manga.dart`:
 ## Repository Pattern
 - `MangaRepository` (keepAlive Riverpod provider) handles all data operations
 - Maintains `_pageToMangaMap` for MangaPageId → MangaId reverse lookups
-- Connectivity monitoring via `connectivity_plus` with automatic sync on reconnect
+- Connectivity monitoring via `ConnectivityService` (`connectivity_plus`); it only publishes online status through `watchOnlineStatus`
 - Converts between `CloudManga`/`CloudMangaPage`/`CloudDelta` (Firestore) and `Manga`/`MangaPage` (domain)
 
-## 配列フィールドの更新 (tags)
+## 配列フィールドの更新
 
-`CloudManga.tags` のような配列フィールドは、**配列全体を read-modify-write しない**。
+`CloudManga.tags` のような順序を持たない配列フィールドは、**配列全体を read-modify-write しない**。
 2 端末が別の要素を同時に足すと後勝ちで片方が消えるため、
 `FieldValue.arrayUnion` / `arrayRemove` による差分操作を使う
 (`FirebaseService.addMangaTag` / `removeMangaTag`)。
@@ -51,7 +53,11 @@ Defined in `model/manga.dart`:
 Repository は `updateManga` に `FieldValue` を詰めた Map を渡すのではなく、
 Service の専用メソッドを呼ぶ。
 
+`CloudMangaPage.sceneUnits` は並び順を持ち、`arrayUnion` / `arrayRemove` では挿入や並べ替えを表せないため、
+Repository がページを読んで配列全体を書き戻す。同じページを 2 端末が同時に変えると後勝ちになるので、
+書き戻す直前に最新のページを読み、読んでから書くまでの間に他の処理を挟まない。
+
 ## Edit Lock System
-- `LockManager` prevents concurrent editing via Firestore transactions
+- `LockManager` implements a per-manga lock via Firestore transactions. アプリからは呼ばれていないので、同時編集が防がれている前提で書かない
 - Lock duration: 60s, heartbeat: 30s, tracked by device ID
 - `EditLock` embedded in CloudManga document

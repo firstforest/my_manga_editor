@@ -33,7 +33,7 @@ flutter test test/feature/manga/provider/manga_providers_test.dart  # single tes
 UI (lib/feature/) → Riverpod Notifier → Repository → Service → Firestore
 ```
 
-- **Root package** (`lib/`) — UI 層。`feature/{auth,manga}` で機能別に分割
+- **Root package** (`lib/`) — UI 層。`feature/` 配下を機能別に分割（中心は `manga`。ほかに `auth`・`splash`・`update_gate`・`app_config`・`app_info`・`app_notice`）
 - **`my_manga_editor_data`** (`local_package/`) — データ層。`repository/ service/ model/` の3層
 - **`my_manga_editor_common`** (`local_package/`) — 共有ユーティリティ（logger）
 
@@ -41,16 +41,16 @@ UI (lib/feature/) → Riverpod Notifier → Repository → Service → Firestore
 
 ## 検証とレビュー
 
-- コミット・PR の前に `verify` スキル ([.claude/skills/verify/SKILL.md](.claude/skills/verify/SKILL.md)) で analyze・test・コード生成の漏れを確認する。コマンドの出力を見ずに「通った」と報告しない
+- コミット・PR の前に `verify` スキル ([.claude/skills/verify/SKILL.md](.claude/skills/verify/SKILL.md)) で format・analyze・test・コード生成の漏れを確認する。コマンドの出力を見ずに「通った」と報告しない
 - テストを削除する・skip する・期待値を実装に合わせて書き換える、で通さない。テストのほうが間違っていると判断したら、直さずに根拠を添えて報告する
-- PR を作る前に `/code-review high` を実行し、指摘に対応する。スキーマ移行・`firestore.rules`・認証に触れる変更は `/code-review ultra` も検討する
+- PR を作る前に `/code-review high` を実行し、指摘に対応する。スキーマ移行・`firestore.rules`・認証に触れる変更では、加えて `/code-review ultra` の実行をユーザーに提案する（有料で、起動できるのはユーザーだけ）
 - PR を開くと `claude-review.yml` が 1 回だけ AI レビューを付ける。手元のレビューの代わりにはしない
 - レビューで必ず見る観点 (詳細は [.claude/rules/data-layer.md](.claude/rules/data-layer.md)):
   - Firestore のスキーマ変更は expand-contract。旧フィールドを消さない、過去の移行ステップを編集しない、変更前の fixture を足す
   - `FieldValue` など `cloud_firestore` の型を Service の外に出さない
-  - 配列フィールドは read-modify-write せず `arrayUnion` / `arrayRemove` で更新する
+  - 順序を持たない配列フィールド (`tags` など) は read-modify-write せず `arrayUnion` / `arrayRemove` で更新する
   - `firestore.rules` と認証まわりは、他人のデータに触れられる経路ができていないか
-- `.dart` の整形は PostToolUse hook ([.claude/hooks/dart-format.sh](.claude/hooks/dart-format.sh)) が編集のたびに行う
+- `.dart` の整形は PostToolUse hook ([.claude/hooks/dart-format.sh](.claude/hooks/dart-format.sh)) が Edit / Write での編集のたびに行う。シェルで書き換えた分は `verify` の format 確認で拾う
 - この仕組みの全体像と今後の導入計画は [docs/notes/ai-dev-flow.md](docs/notes/ai-dev-flow.md)
 
 ## Reference Documentation
@@ -66,7 +66,8 @@ UI (lib/feature/) → Riverpod Notifier → Repository → Service → Firestore
 | ドメインモデル / Firestore スキーマ | [docs/design/data-model.md](docs/design/data-model.md) |
 | `@freezed` / `@riverpod` を含む `.dart` 編集時 | [.claude/rules/code-generation.md](.claude/rules/code-generation.md) |
 | `local_package/my_manga_editor_data/**` 編集時 | [.claude/rules/data-layer.md](.claude/rules/data-layer.md) |
-| Riverpod Provider 追加・テスト時 | [.claude/rules/providers.md](.claude/rules/providers.md) |
+| Riverpod Provider 追加時 | [.claude/rules/providers.md](.claude/rules/providers.md) |
+| テストの追加・変更時 | [.claude/rules/testing.md](.claude/rules/testing.md) |
 | `lib/router.dart` / 画面追加時 | [.claude/rules/routing.md](.claude/rules/routing.md) |
 | 画面の見た目（余白・色・紙の描き方）に触れるとき | [.claude/rules/ui-design.md](.claude/rules/ui-design.md) |
 | `.github/workflows/**` 編集時 | [.claude/rules/ci.md](.claude/rules/ci.md) |

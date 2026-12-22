@@ -41,7 +41,7 @@ GitHub Actions で Flutter Web を Cloudflare Workers (静的アセット) に�
   このときジョブは失敗ではなく pass になり、ログに `Workflow validation failed` の注記が出るだけなので、
   `claude-review.yml` 自体を変える PR ではレビューが付かない前提で見る
 - `flutter analyze` / `flutter test` は**カレントパッケージしか対象にしない**。
-  `local_package/my_manga_editor_data` は個別に実行する
+  `local_package/` 配下の `my_manga_editor_data` と `my_manga_editor_common` は個別に実行する
   （`ci.yml` と [scripts/release.sh](../../scripts/release.sh) の双方で対応済み。
   ローカルでは `mise run check`）
 

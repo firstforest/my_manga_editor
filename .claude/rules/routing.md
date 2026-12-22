@@ -26,7 +26,7 @@ Defined in `lib/router.dart` as a `@Riverpod(keepAlive: true)` provider.
 1. **バージョンゲート**を最優先で評価する (認証より先)。旧ビルドがキャッシュされて
    ログイン自体が動かない状況でも更新案内を出せるようにするため
 2. 認証状態がロード中は `null` を返し、`/` (SplashPage) で待つ
-3. 未認証なら `/login`、ログイン済みで `/login` にいるなら `/manga` へ
+3. 未認証なら `/login`、ログイン済みで `/login` か `/` にいるなら `/manga` へ (`/` に留めると SplashPage が出続ける)
 
 ## Path Parameters
 - `mangaId` は `MangaId(state.pathParameters['mangaId']!)` で取得

@@ -49,9 +49,11 @@ flutter analyze
 flutter test
 ```
 
-rules のテスト (対象のときだけ、リポジトリのルートで。`node_modules` がなければ先に `npm ci`):
+rules のテスト (対象のときだけ、リポジトリのルートで。先に `npm ci` で lock ファイルどおりに入れ直す。
+mise の Node と違う版の npm で lock ファイルを作ると CI の `npm ci` が落ちるので、npm は `mise exec --` を付けて呼ぶ):
 
 ```bash
+mise exec -- npm ci
 mise run test-rules
 ```
 

@@ -79,16 +79,28 @@ describe('users/{userId} 配下', () => {
     test(`未ログインでは読み書きできない: ${path}`, () => assertNoAccess(asGuest(), path));
   }
 
-  test('作品の一覧は本人だけが取れる', async () => {
-    const mangas = (db) => collection(db, `users/${OWNER}/mangas`);
-    await assertSucceeds(getDocs(mangas(asUser(OWNER))));
-    await assertFails(getDocs(mangas(asUser(OTHER))));
-    await assertFails(getDocs(mangas(asGuest())));
-  });
+  for (const path of [
+    `users/${OWNER}/mangas`,
+    `users/${OWNER}/mangas/m1/pages`,
+    `users/${OWNER}/mangas/m1/deltas`,
+  ]) {
+    test(`一覧は本人だけが取れる: ${path}`, async () => {
+      await assertSucceeds(getDocs(collection(asUser(OWNER), path)));
+      await assertFails(getDocs(collection(asUser(OTHER), path)));
+      await assertFails(getDocs(collection(asGuest(), path)));
+    });
+  }
 
-  test('全ユーザーを横断する検索はできない', async () => {
-    await assertFails(getDocs(collectionGroup(asUser(OTHER), 'mangas')));
+  for (const name of ['mangas', 'pages', 'deltas']) {
+    test(`全ユーザーを横断する検索はできない: ${name}`, async () => {
+      await assertFails(getDocs(collectionGroup(asUser(OTHER), name)));
+      await assertFails(getDocs(collectionGroup(asGuest(), name)));
+    });
+  }
+
+  test('ユーザーの一覧は取れない', async () => {
     await assertFails(getDocs(collection(asUser(OTHER), 'users')));
+    await assertFails(getDocs(collection(asGuest(), 'users')));
   });
 });
 

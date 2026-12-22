@@ -24,6 +24,9 @@
 |---|---|
 | `verify` スキル。PR を作る前なら続けて `/code-review high` を実行する | [.claude/skills/verify/SKILL.md](../../.claude/skills/verify/SKILL.md) |
 | `.dart` を編集のたびに `dart format` する hook | [.claude/settings.json](../../.claude/settings.json), [.claude/hooks/dart-format.sh](../../.claude/hooks/dart-format.sh) |
+| 作業を終える前に、未コミットの `.dart` の変更があるパッケージを `flutter analyze` する hook。失敗したら 1 回だけ差し戻す | [.claude/settings.json](../../.claude/settings.json), [.claude/hooks/stop-analyze.sh](../../.claude/hooks/stop-analyze.sh) |
+| 本番に触れるコマンドの確認必須化 (`permissions.ask`) と、生成ファイルの手編集の禁止 (`permissions.deny`) | [.claude/settings.json](../../.claude/settings.json) |
+| 手元の `/code-review` への指示 (重く扱うもの、Nit の上限、報告しないもの) | [REVIEW.md](../../REVIEW.md) |
 | 検証とレビューの方針、レビューで必ず見る観点 | [AGENTS.md](../../AGENTS.md) の「検証とレビュー」 |
 | PR テンプレート | [.github/pull_request_template.md](../../.github/pull_request_template.md) |
 | PR を開いたときに 1 回だけ付く AI レビュー (保険) | [.github/workflows/claude-review.yml](../../.github/workflows/claude-review.yml) |
@@ -62,7 +65,8 @@ CLAUDE.md の `@AGENTS.md` をたどって AGENTS.md の観点が使われるこ
 ### 注意
 
 - 手元と CI で同じ PR を何度もレビューすると、同じサブスクの使用量を重ねて消費する。CI は PR 1 本につき 1 回に留める
-- `REVIEW.md` は Anthropic がホストする Code Review 用の設定で、このプラグイン構成では読まれない
+- [REVIEW.md](../../REVIEW.md) を読むのは手元の `/code-review` (Claude Code v2.1.333 以降) で、`origin` の `develop` にある版が使われる。CI の code-review プラグインは読まないので、必須の観点は AGENTS.md に書く
+- `permissions.ask` / `deny` はコマンドの文字列やファイル編集ツールに照合するもので、別の書き方やスクリプト経由までは止めない
 - フォークからの PR には secrets が渡らないので、AI レビューは動かない (`preview.yml` と同じ)
 - PR 上の `claude-review.yml` がデフォルトブランチ (`develop`) のものと同じ内容でないと、レビューは走らずにジョブが pass になる。このためデフォルトブランチを `develop` にしている
 - 失敗の詳細はログで伏せられる (公開リポジトリのため)。認証エラーは「1 ターン・`modelUsage` が空・`is_error: true`」として現れる

@@ -8,6 +8,8 @@ paths:
 
 `@freezed` クラス / `@riverpod` プロバイダー / `*.g.dart` / `*.freezed.dart` を import するファイルを変更したら、対応するパッケージで `build_runner` を実行する必要がある。
 
+生成ファイルは手で編集しない (`.claude/settings.json` の `permissions.deny` で Edit / Write を止めている)。元の `.dart` を直して生成し直す。
+
 ## 2 つの build_runner チェーン
 
 ルートパッケージとデータ層パッケージは**別々に** `build_runner` を持つ。変更したファイルがあるパッケージで実行する。

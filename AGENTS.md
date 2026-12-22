@@ -52,7 +52,7 @@ UI (lib/feature/) → Riverpod Notifier → Repository → Service → Firestore
   - `firestore.rules` と認証まわりは、他人のデータに触れられる経路ができていないか
 - `.dart` の整形は PostToolUse hook ([.claude/hooks/dart-format.sh](.claude/hooks/dart-format.sh)) が Edit / Write での編集のたびに行う。シェルで書き換えた分は `verify` の format 確認で拾う
 - 作業を終えるときに Stop hook ([.claude/hooks/stop-analyze.sh](.claude/hooks/stop-analyze.sh)) が、未コミットの `.dart` の変更があるパッケージを `flutter analyze` し、失敗していれば差し戻す。test は走らないので `verify` の代わりにはならない
-- 本番に触れるコマンドは [.claude/settings.json](.claude/settings.json) の `permissions.ask` で必ず確認が出る。本番を触る `mise` タスクは名前を `-prod` で終わらせるか、`ask` に足す
+- 本番に触れるコマンドは [.claude/settings.json](.claude/settings.json) の `permissions.ask` で確認が出る (文字列の照合なので、載っていない書き方では出ない)。本番を触る `mise` タスクは名前を `-prod` で終わらせるか、`ask` に足す
 - この仕組みの全体像と今後の導入計画は [docs/notes/ai-dev-flow.md](docs/notes/ai-dev-flow.md)
 
 ## Reference Documentation

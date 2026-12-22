@@ -1,18 +1,21 @@
 {
   "permissions": {
     "ask": [
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main*)",
       "Bash(mise run release *)",
       "Bash(mise run *-prod)",
       "Bash(mise run *-prod *)",
       "Bash(mise run rollback-web*)",
-      "Bash(./scripts/release.sh *)",
-      "Bash(scripts/release.sh *)",
-      "Bash(bash scripts/release.sh *)",
-      "Bash(node scripts/* prod)",
-      "Bash(node scripts/* prod *)",
-      "Bash(npx firebase deploy *)",
-      "Bash(npx wrangler deploy *)",
-      "Bash(npx wrangler rollback *)",
+      "Bash(flutter run *ENV=prod*)",
+      "Bash(*scripts/release.sh)",
+      "Bash(*scripts/release.sh *)",
+      "Bash(node *scripts/* prod)",
+      "Bash(node *scripts/* prod *)",
+      "Bash(npx firebase *deploy*)",
+      "Bash(npx wrangler *deploy*)",
+      "Bash(npx wrangler *rollback*)",
       "Bash(gh workflow run *)"
     ],
     "deny": [

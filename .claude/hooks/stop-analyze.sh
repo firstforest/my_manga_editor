@@ -44,7 +44,7 @@ for package in "${packages[@]}"; do
 done
 
 if [ "$failed" -eq 1 ]; then
-  echo "原因を直してください。生成ファイルが古い場合は build_runner を実行します (.claude/rules/code-generation.md)。" >&2
+  echo "このセッションで変えたファイルが原因なら直してください。変えていないファイルのエラーは直さず、ユーザーに報告するだけにします。生成ファイルが古い場合は build_runner を実行します (.claude/rules/code-generation.md)。" >&2
   exit 2
 fi
 exit 0

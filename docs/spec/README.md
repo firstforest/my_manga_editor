@@ -266,7 +266,7 @@ Future<void> deletePage(MangaId mangaId, PageId pageId);
 - 対象: `local_package/my_manga_editor_data/lib/model/<file>.dart`
 - 内容: <50–250 行程度に収まる粒度の作業を具体的に>
 - 完了条件:
-  - `flutter analyze` が通る
+  - `mise run analyze` が通る
   - 該当 model のテストが追加されている
 - 依存: なし
 

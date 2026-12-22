@@ -33,3 +33,7 @@ analyzer:
     - "**/*.g.dart"
     - "build/**"
     - "node_modules/**"
+
+plugins:
+  my_lints:
+    path: local_package/my_lints

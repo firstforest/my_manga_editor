@@ -22,7 +22,7 @@ dart run build_runner build -d                                # root package
 cd local_package/my_manga_editor_data && dart run build_runner build -d && cd -  # data package
 
 # Quality
-flutter analyze
+mise run analyze                                   # flutter analyze は設計規約の違反を見逃すので使わない
 flutter test
 flutter test test/feature/manga/provider/manga_providers_test.dart  # single test
 mise run test-rules                                # firestore.rules (要 npm ci)
@@ -37,6 +37,7 @@ UI (lib/feature/) → Riverpod Notifier → Repository → Service → Firestore
 - **Root package** (`lib/`) — UI 層。`feature/` 配下を機能別に分割（中心は `manga`。ほかに `auth`・`splash`・`update_gate`・`app_config`・`app_info`・`app_notice`）
 - **`my_manga_editor_data`** (`local_package/`) — データ層。`repository/ service/ model/` の3層
 - **`my_manga_editor_common`** (`local_package/`) — 共有ユーティリティ（logger）
+- **`my_lints`** (`local_package/`) — 設計規約を検査する analyzer plugin
 
 詳細は **[docs/design/architecture.md](docs/design/architecture.md)** を参照（全体俯瞰・レイヤー構造・技術スタック）。
 
@@ -52,7 +53,8 @@ UI (lib/feature/) → Riverpod Notifier → Repository → Service → Firestore
   - 順序を持たない配列フィールド (`tags` など) は read-modify-write せず `arrayUnion` / `arrayRemove` で更新する
   - `firestore.rules` と認証まわりは、他人のデータに触れられる経路ができていないか
 - `.dart` の整形は PostToolUse hook ([.claude/hooks/dart-format.sh](.claude/hooks/dart-format.sh)) が Edit / Write での編集のたびに行う。シェルで書き換えた分は `verify` の format 確認で拾う
-- 作業を終えるときに Stop hook ([.claude/hooks/stop-analyze.sh](.claude/hooks/stop-analyze.sh)) が、未コミットの `.dart` の変更があるパッケージを `flutter analyze` し、失敗していれば差し戻す。test は走らないので `verify` の代わりにはならない
+- 作業を終えるときに Stop hook ([.claude/hooks/stop-analyze.sh](.claude/hooks/stop-analyze.sh)) が、未コミットの `.dart` の変更があるパッケージを `scripts/analyze.sh` で解析し、失敗していれば差し戻す。test は走らないので `verify` の代わりにはならない
+- 層の依存・Firebase SDK の置き場所・モデルの境界・色の直書きは `my_lints` が検査する ([ルール一覧](docs/design/architecture.md#設計規約の検査))。`// ignore:` で黙らせず、設計に合わせて直す。ルールのほうが誤りだと判断したら、直さずに根拠を添えて報告する
 - 本番に触れるコマンドは [.claude/settings.json](.claude/settings.json) の `permissions.ask` で確認が出る (文字列の照合なので、載っていない書き方では出ない)。本番を触る `mise` タスクは名前を `-prod` で終わらせるか、`ask` に足す
 - この仕組みの全体像と今後の導入計画は [docs/notes/ai-dev-flow.md](docs/notes/ai-dev-flow.md)
 

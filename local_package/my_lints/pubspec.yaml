@@ -1,0 +1,17 @@
+name: my_lints
+description: my_manga_editor の設計規約を検査する analyzer plugin
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  analysis_server_plugin: ^0.3.14
+  analyzer: ^12.1.0
+
+dev_dependencies:
+  analyzer_testing: ^0.2.5
+  lints: ^6.0.0
+  test: ^1.25.0
+  test_reflective_loader: ^0.6.0

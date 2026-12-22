@@ -95,6 +95,26 @@ jobs:
         run: flutter test
         working-directory: local_package/my_manga_editor_common
 
+  firestore_rules:
+    name: Firestore rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # java は Firestore エミュレータ用
+      - name: Setup mise
+        uses: jdx/mise-action@v2
+        with:
+          install_args: node java
+
+      - name: Install dependencies
+        run: npm ci
+
+      # demo- プロジェクトで動くので、認証も実在の Firebase への接続も要らない
+      - name: Test firestore.rules
+        run: npm run test:rules
+
   build_web:
     name: Build Web (prod)
     runs-on: ubuntu-latest

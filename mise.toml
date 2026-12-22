@@ -2,6 +2,8 @@
 flutter = "3.44.4"
 ruby = "latest"
 node = "22"
+# Firestore エミュレータ (test-rules) 用
+java = "temurin-21"
 
 # 依存解決（Flutter ルート / local_package 配下の各パッケージ + Node ツール）
 # Node 依存（firebase-tools, google-auth-library）は config/deploy 系タスクで使う
@@ -25,6 +27,10 @@ dir = "local_package/my_manga_editor_data"
 # コード生成（両パッケージ）
 [tasks.gen-all]
 depends = ["gen", "gen-data"]
+
+# firestore.rules のテスト（Firestore エミュレータを起動して流す。実在のプロジェクトには接続しない）
+[tasks.test-rules]
+run = "npm run test:rules"
 
 # 実行（dev: Firebase dev プロジェクト。ENV のデフォルトが dev）
 # Web 実行時はポートを 50505 に固定（Firebase Auth のログイン状態を origin 単位で維持するため）

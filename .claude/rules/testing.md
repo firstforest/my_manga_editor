@@ -2,6 +2,8 @@
 paths:
   - "test/**"
   - "local_package/**/test/**"
+  - "test_rules/**"
+  - "firestore.rules"
 ---
 
 # Testing
@@ -39,3 +41,8 @@ paths:
 ## スキーマ変更
 
 - 変更**前**の版の生ドキュメントを `test/data_migration/fixtures/<model>/` に JSON で足す (`v<N>_<状態>.json`)。手順の全体は [data-layer.md](./data-layer.md) の「Schema Migration」
+
+## `firestore.rules`
+
+- [test_rules/firestore_rules.test.mjs](../../test_rules/firestore_rules.test.mjs) を `mise run test-rules` で流す (Java と `npm ci` が要る)。`FakeFirebaseFirestore` はルールを評価しないので、権限はここでだけ確かめられる
+- ルールを変えたら、許可される操作と拒否される操作 (他人・未ログイン) の両方を足す

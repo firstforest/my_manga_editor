@@ -24,7 +24,8 @@ git ls-files --others --exclude-standard
 | `local_package/my_manga_editor_common/` | 共通 |
 
 データ層・共通はルートから import されているので、そのどちらかを変えたらルートも確認する。
-`.dart` も `pubspec.yaml` も変えていなければ、何もせず「確認不要」と報告して終わる。
+`firestore.rules` / `test_rules/` / `package.json` / `package-lock.json` を変えたら、手順 3 の rules のテストを流す。
+`.dart`・`pubspec.yaml`・上の 4 つのどれも変えていなければ、何もせず「確認不要」と報告して終わる。
 
 ## 2. コード生成の漏れを直す
 
@@ -46,6 +47,12 @@ dart run build_runner build -d
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
+```
+
+rules のテスト (対象のときだけ、リポジトリのルートで。`node_modules` がなければ先に `npm ci`):
+
+```bash
+mise run test-rules
 ```
 
 format で差分が出たら `dart format lib test` で整形し、差分をコミット対象に含める。
@@ -72,6 +79,7 @@ format で差分が出たら `dart format lib test` で整形し、差分をコ�
 | format | root | 差分なし |
 | analyze | root | No issues found |
 | test | root | All tests passed (114) |
+| rules | - | pass 18 / fail 0 |
 | CHANGELOG | - | 追記済み |
 ```
 

@@ -25,6 +25,7 @@ cd local_package/my_manga_editor_data && dart run build_runner build -d && cd - 
 flutter analyze
 flutter test
 flutter test test/feature/manga/provider/manga_providers_test.dart  # single test
+mise run test-rules                                # firestore.rules (要 npm ci)
 ```
 
 ## Architecture (Summary)
@@ -67,7 +68,7 @@ UI (lib/feature/) → Riverpod Notifier → Repository → Service → Firestore
 | `@freezed` / `@riverpod` を含む `.dart` 編集時 | [.claude/rules/code-generation.md](.claude/rules/code-generation.md) |
 | `local_package/my_manga_editor_data/**` 編集時 | [.claude/rules/data-layer.md](.claude/rules/data-layer.md) |
 | Riverpod Provider 追加時 | [.claude/rules/providers.md](.claude/rules/providers.md) |
-| テストの追加・変更時 | [.claude/rules/testing.md](.claude/rules/testing.md) |
+| テストの追加・変更時、`firestore.rules` 編集時 | [.claude/rules/testing.md](.claude/rules/testing.md) |
 | `lib/router.dart` / 画面追加時 | [.claude/rules/routing.md](.claude/rules/routing.md) |
 | 画面の見た目（余白・色・紙の描き方）に触れるとき | [.claude/rules/ui-design.md](.claude/rules/ui-design.md) |
 | `.github/workflows/**` 編集時 | [.claude/rules/ci.md](.claude/rules/ci.md) |

@@ -29,6 +29,7 @@
 | PR を開いたときに 1 回だけ付く AI レビュー (保険) | [.github/workflows/claude-review.yml](../../.github/workflows/claude-review.yml) |
 | テストの流儀 (レイヤーごとに何を差し替えるか) | [.claude/rules/testing.md](../../.claude/rules/testing.md) |
 | CI の format の差分チェックとコード生成のし忘れチェック | [.github/workflows/ci.yml](../../.github/workflows/ci.yml) |
+| `firestore.rules` のテスト (手元は `mise run test-rules`、CI は `firestore_rules` ジョブ) | [test_rules/](../../test_rules/), [.github/workflows/ci.yml](../../.github/workflows/ci.yml) |
 | プレビュー URL への smoke テスト (Maestro) | [e2e/](../../e2e/), [.github/workflows/preview.yml](../../.github/workflows/preview.yml) の `smoke` ジョブ |
 
 ## Phase 1 — 手元のレビューを主軸にし、CI のレビューを保険で付ける

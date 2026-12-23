@@ -6,3 +6,7 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+
+plugins:
+  my_lints:
+    path: ../my_lints

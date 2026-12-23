@@ -1,8 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:my_manga_editor_data/repository/auth_repository.dart';
+import 'package:my_manga_editor/feature/auth/provider/auth_providers.dart';
+import 'package:my_manga_editor_data/model/app_user.dart';
 import 'package:my_manga_editor_data/repository/exceptions.dart';
 
 /// Widget that displays Google Sign-In and Sign-Out functionality
@@ -13,7 +13,7 @@ class SignInButton extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateStreamProvider);
-    final authRepository = ref.watch(authRepositoryProvider);
+    final authActions = ref.watch(authActionsProvider.notifier);
     final isLoading = useState(false);
     final errorMessage = useState<String?>(null);
 
@@ -25,7 +25,7 @@ class SignInButton extends HookConsumerWidget {
             context,
             ref,
             user,
-            authRepository,
+            authActions,
             isLoading,
             errorMessage,
           );
@@ -34,7 +34,7 @@ class SignInButton extends HookConsumerWidget {
           return _buildSignInButton(
             context,
             ref,
-            authRepository,
+            authActions,
             isLoading,
             errorMessage,
           );
@@ -51,7 +51,7 @@ class SignInButton extends HookConsumerWidget {
   Widget _buildSignInButton(
     BuildContext context,
     WidgetRef ref,
-    AuthRepository authRepository,
+    AuthActions authActions,
     ValueNotifier<bool> isLoading,
     ValueNotifier<String?> errorMessage,
   ) {
@@ -66,7 +66,7 @@ class SignInButton extends HookConsumerWidget {
                   errorMessage.value = null;
 
                   try {
-                    final user = await authRepository.signInWithGoogle();
+                    final user = await authActions.signInWithGoogle();
                     if (user == null) {
                       // User cancelled sign-in
                       errorMessage.value = 'Sign-in was cancelled';
@@ -102,7 +102,7 @@ class SignInButton extends HookConsumerWidget {
                   errorMessage.value = null;
 
                   try {
-                    await authRepository.signInAnonymously();
+                    await authActions.signInAnonymously();
                     // Sign-in successful
                     // NOTE: Firestore handles sync automatically with offline persistence
                     // No manual sync trigger needed
@@ -140,8 +140,8 @@ class SignInButton extends HookConsumerWidget {
   Widget _buildSignedInView(
     BuildContext context,
     WidgetRef ref,
-    User user,
-    AuthRepository authRepository,
+    AppUser user,
+    AuthActions authActions,
     ValueNotifier<bool> isLoading,
     ValueNotifier<String?> errorMessage,
   ) {
@@ -158,8 +158,8 @@ class SignInButton extends HookConsumerWidget {
           children: [
             CircleAvatar(
               backgroundImage:
-                  user.photoURL != null ? NetworkImage(user.photoURL!) : null,
-              child: user.photoURL == null
+                  user.photoUrl != null ? NetworkImage(user.photoUrl!) : null,
+              child: user.photoUrl == null
                   ? Icon(isAnonymous ? Icons.person_outline : Icons.person)
                   : null,
             ),
@@ -193,7 +193,7 @@ class SignInButton extends HookConsumerWidget {
                   errorMessage.value = null;
 
                   try {
-                    await authRepository.signOut();
+                    await authActions.signOut();
                   } on AuthException catch (e) {
                     errorMessage.value = e.message;
                   } catch (e) {

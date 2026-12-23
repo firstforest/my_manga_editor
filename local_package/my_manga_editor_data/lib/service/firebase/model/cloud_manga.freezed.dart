@@ -22,7 +22,7 @@ mixin _$CloudManga {
   DateTime get updatedAt;
   String? get ideaMemoDeltaId;
   @JsonKey(name: 'editLock')
-  EditLock? get editLock;
+  CloudEditLock? get editLock;
   String? get status;
   List<String>? get tags;
 
@@ -93,11 +93,11 @@ abstract mixin class $CloudMangaCopyWith<$Res> {
       DateTime createdAt,
       DateTime updatedAt,
       String? ideaMemoDeltaId,
-      @JsonKey(name: 'editLock') EditLock? editLock,
+      @JsonKey(name: 'editLock') CloudEditLock? editLock,
       String? status,
       List<String>? tags});
 
-  $EditLockCopyWith<$Res>? get editLock;
+  $CloudEditLockCopyWith<$Res>? get editLock;
 }
 
 /// @nodoc
@@ -155,7 +155,7 @@ class _$CloudMangaCopyWithImpl<$Res> implements $CloudMangaCopyWith<$Res> {
       editLock: freezed == editLock
           ? _self.editLock
           : editLock // ignore: cast_nullable_to_non_nullable
-              as EditLock?,
+              as CloudEditLock?,
       status: freezed == status
           ? _self.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -171,12 +171,12 @@ class _$CloudMangaCopyWithImpl<$Res> implements $CloudMangaCopyWith<$Res> {
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $EditLockCopyWith<$Res>? get editLock {
+  $CloudEditLockCopyWith<$Res>? get editLock {
     if (_self.editLock == null) {
       return null;
     }
 
-    return $EditLockCopyWith<$Res>(_self.editLock!, (value) {
+    return $CloudEditLockCopyWith<$Res>(_self.editLock!, (value) {
       return _then(_self.copyWith(editLock: value));
     });
   }
@@ -283,7 +283,7 @@ extension CloudMangaPatterns on CloudManga {
             DateTime createdAt,
             DateTime updatedAt,
             String? ideaMemoDeltaId,
-            @JsonKey(name: 'editLock') EditLock? editLock,
+            @JsonKey(name: 'editLock') CloudEditLock? editLock,
             String? status,
             List<String>? tags)?
         $default, {
@@ -331,7 +331,7 @@ extension CloudMangaPatterns on CloudManga {
             DateTime createdAt,
             DateTime updatedAt,
             String? ideaMemoDeltaId,
-            @JsonKey(name: 'editLock') EditLock? editLock,
+            @JsonKey(name: 'editLock') CloudEditLock? editLock,
             String? status,
             List<String>? tags)
         $default,
@@ -377,7 +377,7 @@ extension CloudMangaPatterns on CloudManga {
             DateTime createdAt,
             DateTime updatedAt,
             String? ideaMemoDeltaId,
-            @JsonKey(name: 'editLock') EditLock? editLock,
+            @JsonKey(name: 'editLock') CloudEditLock? editLock,
             String? status,
             List<String>? tags)?
         $default,
@@ -436,7 +436,7 @@ class _CloudManga implements CloudManga {
   final String? ideaMemoDeltaId;
   @override
   @JsonKey(name: 'editLock')
-  final EditLock? editLock;
+  final CloudEditLock? editLock;
   @override
   final String? status;
   final List<String>? _tags;
@@ -523,12 +523,12 @@ abstract mixin class _$CloudMangaCopyWith<$Res>
       DateTime createdAt,
       DateTime updatedAt,
       String? ideaMemoDeltaId,
-      @JsonKey(name: 'editLock') EditLock? editLock,
+      @JsonKey(name: 'editLock') CloudEditLock? editLock,
       String? status,
       List<String>? tags});
 
   @override
-  $EditLockCopyWith<$Res>? get editLock;
+  $CloudEditLockCopyWith<$Res>? get editLock;
 }
 
 /// @nodoc
@@ -586,7 +586,7 @@ class __$CloudMangaCopyWithImpl<$Res> implements _$CloudMangaCopyWith<$Res> {
       editLock: freezed == editLock
           ? _self.editLock
           : editLock // ignore: cast_nullable_to_non_nullable
-              as EditLock?,
+              as CloudEditLock?,
       status: freezed == status
           ? _self.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -602,12 +602,12 @@ class __$CloudMangaCopyWithImpl<$Res> implements _$CloudMangaCopyWith<$Res> {
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $EditLockCopyWith<$Res>? get editLock {
+  $CloudEditLockCopyWith<$Res>? get editLock {
     if (_self.editLock == null) {
       return null;
     }
 
-    return $EditLockCopyWith<$Res>(_self.editLock!, (value) {
+    return $CloudEditLockCopyWith<$Res>(_self.editLock!, (value) {
       return _then(_self.copyWith(editLock: value));
     });
   }

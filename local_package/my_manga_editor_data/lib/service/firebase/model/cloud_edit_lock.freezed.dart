@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'edit_lock.dart';
+part of 'cloud_edit_lock.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -13,27 +13,28 @@ part of 'edit_lock.dart';
 T _$identity<T>(T value) => value;
 
 /// @nodoc
-mixin _$EditLock {
+mixin _$CloudEditLock {
   String get lockedBy;
   DateTime get lockedAt;
   DateTime get expiresAt;
   String get deviceId;
 
-  /// Create a copy of EditLock
+  /// Create a copy of CloudEditLock
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $EditLockCopyWith<EditLock> get copyWith =>
-      _$EditLockCopyWithImpl<EditLock>(this as EditLock, _$identity);
+  $CloudEditLockCopyWith<CloudEditLock> get copyWith =>
+      _$CloudEditLockCopyWithImpl<CloudEditLock>(
+          this as CloudEditLock, _$identity);
 
-  /// Serializes this EditLock to a JSON map.
+  /// Serializes this CloudEditLock to a JSON map.
   Map<String, dynamic> toJson();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is EditLock &&
+            other is CloudEditLock &&
             (identical(other.lockedBy, lockedBy) ||
                 other.lockedBy == lockedBy) &&
             (identical(other.lockedAt, lockedAt) ||
@@ -51,14 +52,15 @@ mixin _$EditLock {
 
   @override
   String toString() {
-    return 'EditLock(lockedBy: $lockedBy, lockedAt: $lockedAt, expiresAt: $expiresAt, deviceId: $deviceId)';
+    return 'CloudEditLock(lockedBy: $lockedBy, lockedAt: $lockedAt, expiresAt: $expiresAt, deviceId: $deviceId)';
   }
 }
 
 /// @nodoc
-abstract mixin class $EditLockCopyWith<$Res> {
-  factory $EditLockCopyWith(EditLock value, $Res Function(EditLock) _then) =
-      _$EditLockCopyWithImpl;
+abstract mixin class $CloudEditLockCopyWith<$Res> {
+  factory $CloudEditLockCopyWith(
+          CloudEditLock value, $Res Function(CloudEditLock) _then) =
+      _$CloudEditLockCopyWithImpl;
   @useResult
   $Res call(
       {String lockedBy,
@@ -68,13 +70,14 @@ abstract mixin class $EditLockCopyWith<$Res> {
 }
 
 /// @nodoc
-class _$EditLockCopyWithImpl<$Res> implements $EditLockCopyWith<$Res> {
-  _$EditLockCopyWithImpl(this._self, this._then);
+class _$CloudEditLockCopyWithImpl<$Res>
+    implements $CloudEditLockCopyWith<$Res> {
+  _$CloudEditLockCopyWithImpl(this._self, this._then);
 
-  final EditLock _self;
-  final $Res Function(EditLock) _then;
+  final CloudEditLock _self;
+  final $Res Function(CloudEditLock) _then;
 
-  /// Create a copy of EditLock
+  /// Create a copy of CloudEditLock
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -105,8 +108,8 @@ class _$EditLockCopyWithImpl<$Res> implements $EditLockCopyWith<$Res> {
   }
 }
 
-/// Adds pattern-matching-related methods to [EditLock].
-extension EditLockPatterns on EditLock {
+/// Adds pattern-matching-related methods to [CloudEditLock].
+extension CloudEditLockPatterns on CloudEditLock {
   /// A variant of `map` that fallback to returning `orElse`.
   ///
   /// It is equivalent to doing:
@@ -121,12 +124,12 @@ extension EditLockPatterns on EditLock {
 
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>(
-    TResult Function(_EditLock value)? $default, {
+    TResult Function(_CloudEditLock value)? $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
-      case _EditLock() when $default != null:
+      case _CloudEditLock() when $default != null:
         return $default(_that);
       case _:
         return orElse();
@@ -148,11 +151,11 @@ extension EditLockPatterns on EditLock {
 
   @optionalTypeArgs
   TResult map<TResult extends Object?>(
-    TResult Function(_EditLock value) $default,
+    TResult Function(_CloudEditLock value) $default,
   ) {
     final _that = this;
     switch (_that) {
-      case _EditLock():
+      case _CloudEditLock():
         return $default(_that);
       case _:
         throw StateError('Unexpected subclass');
@@ -173,11 +176,11 @@ extension EditLockPatterns on EditLock {
 
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>(
-    TResult? Function(_EditLock value)? $default,
+    TResult? Function(_CloudEditLock value)? $default,
   ) {
     final _that = this;
     switch (_that) {
-      case _EditLock() when $default != null:
+      case _CloudEditLock() when $default != null:
         return $default(_that);
       case _:
         return null;
@@ -205,7 +208,7 @@ extension EditLockPatterns on EditLock {
   }) {
     final _that = this;
     switch (_that) {
-      case _EditLock() when $default != null:
+      case _CloudEditLock() when $default != null:
         return $default(
             _that.lockedBy, _that.lockedAt, _that.expiresAt, _that.deviceId);
       case _:
@@ -234,7 +237,7 @@ extension EditLockPatterns on EditLock {
   ) {
     final _that = this;
     switch (_that) {
-      case _EditLock():
+      case _CloudEditLock():
         return $default(
             _that.lockedBy, _that.lockedAt, _that.expiresAt, _that.deviceId);
       case _:
@@ -262,7 +265,7 @@ extension EditLockPatterns on EditLock {
   ) {
     final _that = this;
     switch (_that) {
-      case _EditLock() when $default != null:
+      case _CloudEditLock() when $default != null:
         return $default(
             _that.lockedBy, _that.lockedAt, _that.expiresAt, _that.deviceId);
       case _:
@@ -273,14 +276,14 @@ extension EditLockPatterns on EditLock {
 
 /// @nodoc
 @JsonSerializable()
-class _EditLock implements EditLock {
-  const _EditLock(
+class _CloudEditLock implements CloudEditLock {
+  const _CloudEditLock(
       {required this.lockedBy,
       required this.lockedAt,
       required this.expiresAt,
       required this.deviceId});
-  factory _EditLock.fromJson(Map<String, dynamic> json) =>
-      _$EditLockFromJson(json);
+  factory _CloudEditLock.fromJson(Map<String, dynamic> json) =>
+      _$CloudEditLockFromJson(json);
 
   @override
   final String lockedBy;
@@ -291,17 +294,17 @@ class _EditLock implements EditLock {
   @override
   final String deviceId;
 
-  /// Create a copy of EditLock
+  /// Create a copy of CloudEditLock
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  _$EditLockCopyWith<_EditLock> get copyWith =>
-      __$EditLockCopyWithImpl<_EditLock>(this, _$identity);
+  _$CloudEditLockCopyWith<_CloudEditLock> get copyWith =>
+      __$CloudEditLockCopyWithImpl<_CloudEditLock>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$EditLockToJson(
+    return _$CloudEditLockToJson(
       this,
     );
   }
@@ -310,7 +313,7 @@ class _EditLock implements EditLock {
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _EditLock &&
+            other is _CloudEditLock &&
             (identical(other.lockedBy, lockedBy) ||
                 other.lockedBy == lockedBy) &&
             (identical(other.lockedAt, lockedAt) ||
@@ -328,15 +331,16 @@ class _EditLock implements EditLock {
 
   @override
   String toString() {
-    return 'EditLock(lockedBy: $lockedBy, lockedAt: $lockedAt, expiresAt: $expiresAt, deviceId: $deviceId)';
+    return 'CloudEditLock(lockedBy: $lockedBy, lockedAt: $lockedAt, expiresAt: $expiresAt, deviceId: $deviceId)';
   }
 }
 
 /// @nodoc
-abstract mixin class _$EditLockCopyWith<$Res>
-    implements $EditLockCopyWith<$Res> {
-  factory _$EditLockCopyWith(_EditLock value, $Res Function(_EditLock) _then) =
-      __$EditLockCopyWithImpl;
+abstract mixin class _$CloudEditLockCopyWith<$Res>
+    implements $CloudEditLockCopyWith<$Res> {
+  factory _$CloudEditLockCopyWith(
+          _CloudEditLock value, $Res Function(_CloudEditLock) _then) =
+      __$CloudEditLockCopyWithImpl;
   @override
   @useResult
   $Res call(
@@ -347,13 +351,14 @@ abstract mixin class _$EditLockCopyWith<$Res>
 }
 
 /// @nodoc
-class __$EditLockCopyWithImpl<$Res> implements _$EditLockCopyWith<$Res> {
-  __$EditLockCopyWithImpl(this._self, this._then);
+class __$CloudEditLockCopyWithImpl<$Res>
+    implements _$CloudEditLockCopyWith<$Res> {
+  __$CloudEditLockCopyWithImpl(this._self, this._then);
 
-  final _EditLock _self;
-  final $Res Function(_EditLock) _then;
+  final _CloudEditLock _self;
+  final $Res Function(_CloudEditLock) _then;
 
-  /// Create a copy of EditLock
+  /// Create a copy of CloudEditLock
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
@@ -363,7 +368,7 @@ class __$EditLockCopyWithImpl<$Res> implements _$EditLockCopyWith<$Res> {
     Object? expiresAt = null,
     Object? deviceId = null,
   }) {
-    return _then(_EditLock(
+    return _then(_CloudEditLock(
       lockedBy: null == lockedBy
           ? _self.lockedBy
           : lockedBy // ignore: cast_nullable_to_non_nullable

@@ -22,7 +22,7 @@
 ## 報告しないもの
 
 - 生成ファイル (`*.g.dart` / `*.freezed.dart` / `*.mocks.dart`) と lock ファイルの中身
-- CI が止めるもの (format・`flutter analyze`・コード生成のし忘れ)
+- CI が止めるもの (format・`scripts/analyze.sh` (設計規約を含む)・コード生成のし忘れ)
 
 ## 根拠
 

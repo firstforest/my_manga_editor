@@ -5,37 +5,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:my_manga_editor/feature/manga/provider/manga_providers.dart';
+import 'package:my_manga_editor/feature/manga/ui_model/scene_unit_drag_data.dart';
 import 'package:my_manga_editor_common/delta_text.dart';
 import 'package:my_manga_editor_data/model/manga.dart';
-
-/// ドラッグで運ぶカットの情報
-@immutable
-class SceneUnitDragData {
-  const SceneUnitDragData({
-    required this.mangaId,
-    required this.pageId,
-    required this.pageNumber,
-    required this.index,
-    required this.unitCount,
-    required this.memoDeltaId,
-    required this.dialoguesDeltaId,
-  });
-
-  final MangaId mangaId;
-  final MangaPageId pageId;
-
-  /// 確認ダイアログに出す元ページの番号
-  final int pageNumber;
-  final int index;
-
-  /// 元ページのカット数。1 なら別ページへ移すと元ページが削除される
-  final int unitCount;
-  final DeltaId memoDeltaId;
-  final DeltaId dialoguesDeltaId;
-
-  bool removesSourcePageWhenMovedTo(MangaPageId toPageId) =>
-      unitCount == 1 && toPageId != pageId;
-}
 
 /// [toPageId] の挿入位置 [slot]（0..カット数）へ落としたとき、
 /// 並びが変わるなら移動先の挿入位置を、変わらないなら null を返す。

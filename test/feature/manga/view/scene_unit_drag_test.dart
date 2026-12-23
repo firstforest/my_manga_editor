@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_manga_editor/feature/manga/view/scene_unit_drag.dart';
+import 'package:my_manga_editor/feature/manga/ui_model/scene_unit_drag_data.dart';
 import 'package:my_manga_editor_data/model/manga.dart';
 
 void main() {

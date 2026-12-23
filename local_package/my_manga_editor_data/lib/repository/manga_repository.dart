@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:characters/characters.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_quill/quill_delta.dart';
 import 'package:my_manga_editor_common/delta_text.dart';
 import 'package:my_manga_editor_common/logger.dart';
 import 'package:my_manga_editor_data/model/manga.dart';
 import 'package:my_manga_editor_data/repository/exceptions.dart'
     as repo_exceptions;
+import 'package:my_manga_editor_data/repository/mapper/manga_mapper.dart';
 import 'package:my_manga_editor_data/service/connectivity_service.dart';
 import 'package:my_manga_editor_data/service/firebase/auth_service.dart';
 import 'package:my_manga_editor_data/service/firebase/firebase_service.dart';
@@ -120,9 +120,9 @@ class MangaRepository {
           'Created new manga: $mangaId with ideaMemo delta: $firestoreDeltaId');
 
       return MangaId(mangaId);
-    } on FirebaseException catch (e) {
+    } on FirebaseServiceException catch (e) {
       logger.e('Failed to create manga', error: e);
-      throw _handleFirebaseException(e);
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -176,8 +176,8 @@ class MangaRepository {
       logger.d('Updated manga name: $id -> $name');
     } on repo_exceptions.ValidationException {
       rethrow;
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -193,8 +193,8 @@ class MangaRepository {
         'status': status.name,
       });
       logger.d('Updated manga status: $id -> ${status.name}');
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -210,8 +210,8 @@ class MangaRepository {
         'startPageDirection': value.name,
       });
       logger.d('Updated start page: $id -> ${value.name}');
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -289,9 +289,6 @@ class MangaRepository {
       logger.d('Added tag to manga: $id -> $trimmed');
     } on repo_exceptions.ValidationException {
       rethrow;
-    } on FirebaseException catch (e) {
-      logger.e('Failed to add tag: $id', error: e);
-      throw _handleFirebaseException(e);
     } on FirebaseServiceException catch (e) {
       logger.e('Failed to add tag: $id', error: e);
       throw _handleFirebaseServiceException(e);
@@ -314,9 +311,6 @@ class MangaRepository {
 
       await _firebaseService.removeMangaTag(id.id, trimmed);
       logger.d('Removed tag from manga: $id -> $trimmed');
-    } on FirebaseException catch (e) {
-      logger.e('Failed to remove tag: $id', error: e);
-      throw _handleFirebaseException(e);
     } on FirebaseServiceException catch (e) {
       logger.e('Failed to remove tag: $id', error: e);
       throw _handleFirebaseServiceException(e);
@@ -337,8 +331,8 @@ class MangaRepository {
       // Note: Deltas in cache will remain but that's acceptable as they'll be
       // garbage collected when no longer referenced
       logger.d('Deleted manga: $id');
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -487,8 +481,8 @@ class MangaRepository {
       logger.d('Created new manga page: $pageId for manga: $mangaId');
 
       return pageId;
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -578,8 +572,8 @@ class MangaRepository {
 
       await batch.commit();
       logger.d('Reordered ${pageIdList.length} pages for manga: $mangaId');
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -610,8 +604,8 @@ class MangaRepository {
 
       logger.d(
           'Deleted manga page: $pageId and ${pageDeltaIds.length} associated deltas');
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -664,8 +658,8 @@ class MangaRepository {
       });
 
       logger.d('Added SceneUnit to page: $pageId');
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -711,8 +705,8 @@ class MangaRepository {
       });
 
       logger.d('Removed SceneUnit at index $index from page: $pageId');
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -752,8 +746,8 @@ class MangaRepository {
       });
 
       logger.d('Moved SceneUnit from $oldIndex to $newIndex on page: $pageId');
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -848,8 +842,8 @@ class MangaRepository {
       logger.d('Moved SceneUnit from $fromPageId[$fromIndex] '
           'to $toPageId[$toIndex]');
       return deletesFromPage;
-    } on FirebaseException catch (e) {
-      throw _handleFirebaseException(e);
+    } on FirebaseServiceException catch (e) {
+      throw _handleFirebaseServiceException(e);
     }
   }
 
@@ -1047,23 +1041,13 @@ class MangaRepository {
   // Error Handling
   // ============================================================================
 
-  Exception _handleFirebaseException(FirebaseException e) {
-    if (e.code == 'permission-denied') {
-      return repo_exceptions.PermissionException();
-    } else if (e.code == 'not-found') {
-      return repo_exceptions.NotFoundException('Resource', 'unknown');
-    } else if (e.code == 'unauthenticated') {
-      return repo_exceptions.AuthException();
-    } else {
-      return repo_exceptions.StorageException(e.message ?? 'Storage error',
-          code: e.code);
-    }
-  }
-
-  /// `FirebaseServiceException` は `FirebaseException` のサブタイプではないため、
-  /// Service 由来の失敗は別経路で Repository の例外へ変換する。
   Exception _handleFirebaseServiceException(FirebaseServiceException e) {
-    return repo_exceptions.StorageException(e.message, code: e.code);
+    return switch (e.code) {
+      'permission-denied' => repo_exceptions.PermissionException(),
+      'not-found' => repo_exceptions.NotFoundException('Resource', 'unknown'),
+      'unauthenticated' => repo_exceptions.AuthException(),
+      _ => repo_exceptions.StorageException(e.message, code: e.code),
+    };
   }
 
   // ============================================================================
@@ -1099,81 +1083,5 @@ class MangaRepository {
   void dispose() {
     _connectivitySubscription?.cancel();
     _onlineStatusController.close();
-  }
-}
-
-// ============================================================================
-// Conversion Extensions
-// ============================================================================
-
-/// Extension for converting CloudManga to Manga
-extension CloudMangaConversion on CloudManga {
-  Manga toManga() {
-    return Manga(
-      id: MangaId(id),
-      name: name,
-      startPage: MangaStartPageExt.fromString(startPageDirection),
-      ideaMemoDeltaId: DeltaId(ideaMemoDeltaId ?? ''),
-      status: MangaStatusExt.fromString(status),
-      tags: tags ?? const [],
-    );
-  }
-}
-
-/// Extension for converting Manga to CloudManga
-extension MangaToCloudConversion on Manga {
-  CloudManga toCloudManga(String userId) {
-    return CloudManga(
-      id: id.id,
-      userId: userId,
-      name: name,
-      startPageDirection: startPage.name,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-      ideaMemoDeltaId: ideaMemoDeltaId.id,
-      editLock: null,
-      status: status.name,
-      tags: tags,
-    );
-  }
-}
-
-/// Extension for converting CloudMangaPage to MangaPage
-extension CloudMangaPageConversion on CloudMangaPage {
-  MangaPage toMangaPage() {
-    final units = (sceneUnits ?? []).map((map) {
-      return SceneUnit(
-        dialoguesDeltaId: DeltaId(map['dialoguesDeltaId'] as String? ?? ''),
-        stageDirectionDeltaId:
-            DeltaId(map['stageDirectionDeltaId'] as String? ?? ''),
-      );
-    }).toList();
-
-    return MangaPage(
-      id: MangaPageId(id),
-      mangaId: MangaId(mangaId),
-      memoDeltaId: DeltaId(memoDeltaId ?? ''),
-      sceneUnits: units,
-    );
-  }
-}
-
-/// Extension for converting MangaPage to CloudMangaPage
-extension MangaPageToCloudConversion on MangaPage {
-  CloudMangaPage toCloudMangaPage(int pageIndex) {
-    return CloudMangaPage(
-      id: id.id,
-      mangaId: mangaId.id,
-      pageIndex: pageIndex,
-      memoDeltaId: memoDeltaId.id,
-      sceneUnits: sceneUnits
-          .map((unit) => {
-                'dialoguesDeltaId': unit.dialoguesDeltaId.id,
-                'stageDirectionDeltaId': unit.stageDirectionDeltaId.id,
-              })
-          .toList(),
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
   }
 }

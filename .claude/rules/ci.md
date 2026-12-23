@@ -14,7 +14,7 @@ GitHub Actions で Flutter Web を Cloudflare Workers (静的アセット) に�
 
 | ファイル | トリガー | 処理 |
 |---|---|---|
-| `ci.yml` | PR / `develop` への push / 手動 | 各パッケージの `dart format` の差分チェック、`build_runner` の生成し忘れチェック、`flutter analyze`・`flutter test` と、`firestore.rules` のテスト (エミュレータ)、デプロイと同条件の Web ビルド |
+| `ci.yml` | PR / `develop` への push / 手動 | 各パッケージの `dart format` の差分チェック、`build_runner` の生成し忘れチェック、`scripts/analyze.sh` (標準の lint と設計規約)・テストと、`firestore.rules` のテスト (エミュレータ)、デプロイと同条件の Web ビルド |
 | `preview.yml` | PR / `develop` への push / 手動 | `ENV=dev` でビルド → プレビュー用 Worker (`my-manga-editor-preview`) へ。PR は `pr-<番号>` エイリアスの URL を PR にコメント、`develop` は固定 URL へデプロイ。続く `smoke` ジョブが、そのプレビュー URL に `e2e/` の Maestro フローを流す (失敗時はスクリーンショットなどを artifact `maestro-debug` に残す) |
 | `main.yml` | `main` への push / 手動 (`workflow_dispatch`) | `flutter build web --release --dart-define=ENV=prod` → 本番 Worker (`my-manga-editor`、カスタムドメイン `komakusa.firstforest.jp`) へ `wrangler deploy` → 公開ページの疎通確認 |
 | `release.yml` | `v*` タグの push | GitHub Release を作成（リリース後に手で行う作業のチェックリスト付き） |
@@ -40,8 +40,9 @@ GitHub Actions で Flutter Web を Cloudflare Workers (静的アセット) に�
 - `claude-review.yml` は、PR 上の workflow ファイルが**デフォルトブランチ (`develop`) のものと同じ内容でないと動かない** (claude-code-action の検証)。
   このときジョブは失敗ではなく pass になり、ログに `Workflow validation failed` の注記が出るだけなので、
   `claude-review.yml` 自体を変える PR ではレビューが付かない前提で見る
-- `flutter analyze` / `flutter test` は**カレントパッケージしか対象にしない**。
-  `local_package/` 配下の `my_manga_editor_data` と `my_manga_editor_common` は個別に実行する
+- 静的解析は [scripts/analyze.sh](../../scripts/analyze.sh) で行う。`flutter analyze` は設計規約 (`local_package/my_lints`) の違反を見逃して成功扱いになる。
+  Dart SDK を上げると検出できなくなることがあるので、`scripts/analyze.sh --self-test` を外さない
+- `flutter test` は**カレントパッケージしか対象にしない**。`local_package/` 配下は個別に実行する
   （`ci.yml` と [scripts/release.sh](../../scripts/release.sh) の双方で対応済み。
   ローカルでは `mise run check`）
 

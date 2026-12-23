@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:my_manga_editor/feature/manga/provider/tag_providers.dart';
+import 'package:my_manga_editor/feature/manga/ui_model/tag_filter.dart';
 import 'package:my_manga_editor/theme/breakpoints.dart';
 
 /// 作品一覧をタグで絞り込むバー。

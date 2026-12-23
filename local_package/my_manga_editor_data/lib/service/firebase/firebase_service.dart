@@ -587,7 +587,16 @@ class FirebaseBatchWrapper {
   }
 
   /// Commit the batch
-  Future<void> commit() => _batch.commit();
+  Future<void> commit() async {
+    try {
+      await _batch.commit();
+    } on FirebaseException catch (e) {
+      throw FirebaseServiceException(
+        'Failed to commit batch: ${e.message}',
+        code: e.code,
+      );
+    }
+  }
 }
 
 /// Exception thrown when Firebase operations fail

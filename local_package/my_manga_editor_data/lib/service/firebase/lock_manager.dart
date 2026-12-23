@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:my_manga_editor_data/service/firebase/model/edit_lock.dart';
+import 'package:my_manga_editor_data/service/firebase/model/cloud_edit_lock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -44,7 +44,7 @@ class LockManager {
 
         // Check if lock exists and is not expired
         if (lockData != null) {
-          final lock = EditLock.fromJson(lockData);
+          final lock = CloudEditLock.fromJson(lockData);
 
           // If lock is not expired and owned by different user, acquisition fails
           if (!lock.isExpired && lock.lockedBy != userId) {
@@ -53,7 +53,7 @@ class LockManager {
         }
 
         // Acquire lock (or renew if already owned)
-        final newLock = EditLock(
+        final newLock = CloudEditLock(
           lockedBy: userId,
           lockedAt: DateTime.now(),
           expiresAt: DateTime.now().add(lockDuration),
@@ -98,7 +98,7 @@ class LockManager {
           return false;
         }
 
-        final lock = EditLock.fromJson(lockData);
+        final lock = CloudEditLock.fromJson(lockData);
 
         // Only renew if owned by current user and device
         if (lock.lockedBy != userId || lock.deviceId != _deviceId) {
@@ -106,7 +106,7 @@ class LockManager {
         }
 
         // Renew lock with new expiration time
-        final renewedLock = EditLock(
+        final renewedLock = CloudEditLock(
           lockedBy: userId,
           lockedAt: lock.lockedAt,
           expiresAt: DateTime.now().add(lockDuration),
@@ -150,7 +150,7 @@ class LockManager {
           return true;
         }
 
-        final lock = EditLock.fromJson(lockData);
+        final lock = CloudEditLock.fromJson(lockData);
 
         // Only release if owned by current user and device
         if (lock.lockedBy != userId || lock.deviceId != _deviceId) {
@@ -171,8 +171,8 @@ class LockManager {
   }
 
   /// Check if manga is currently locked by another user
-  /// Returns EditLock if locked, null if unlocked or expired
-  Future<EditLock?> checkLock(String userId, String mangaId) async {
+  /// Returns CloudEditLock if locked, null if unlocked or expired
+  Future<CloudEditLock?> checkLock(String userId, String mangaId) async {
     try {
       final docRef = _firestore
           .collection('users')
@@ -193,7 +193,7 @@ class LockManager {
         return null;
       }
 
-      final lock = EditLock.fromJson(lockData);
+      final lock = CloudEditLock.fromJson(lockData);
 
       // Return null if lock is expired
       if (lock.isExpired) {

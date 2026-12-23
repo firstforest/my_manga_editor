@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop hook: 未コミットの .dart の変更があるパッケージを flutter analyze し、
+# Stop hook: 未コミットの .dart の変更があるパッケージを静的解析し、
 # 問題が残っていれば exit 2 で Claude を作業に戻す (stderr が Claude に渡る)。
 set -u
 
@@ -11,7 +11,7 @@ input=$(cat)
 cd "$(jq -r '.cwd // "."' <<<"$input")" 2>/dev/null || exit 0
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$root" || exit 0
-command -v flutter >/dev/null 2>&1 || exit 0
+command -v dart >/dev/null 2>&1 || exit 0
 
 changed=$(
   {
@@ -22,7 +22,7 @@ changed=$(
 [ -n "$changed" ] || exit 0
 
 packages=()
-for package in my_manga_editor_data my_manga_editor_common; do
+for package in my_manga_editor_data my_manga_editor_common my_lints; do
   if grep -q "^local_package/$package/" <<<"$changed"; then
     packages+=("local_package/$package")
   fi
@@ -34,10 +34,10 @@ failed=0
 for package in "${packages[@]}"; do
   # pub get していない worktree では全ての import がエラーになるため飛ばす
   [ -f "$package/.dart_tool/package_config.json" ] || continue
-  if ! output=$(cd "$package" && flutter analyze --no-pub 2>&1); then
+  if ! output=$(scripts/analyze.sh "$package" 2>&1); then
     failed=1
     {
-      echo "flutter analyze に失敗しました ($package):"
+      echo "静的解析に失敗しました ($package):"
       tail -n 40 <<<"$output"
     } >&2
   fi

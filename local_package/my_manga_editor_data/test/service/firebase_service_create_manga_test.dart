@@ -5,7 +5,7 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:my_manga_editor_data/service/firebase/firebase_service.dart';
 import 'package:my_manga_editor_data/service/firebase/model/cloud_manga.dart';
-import 'package:my_manga_editor_data/service/firebase/model/edit_lock.dart';
+import 'package:my_manga_editor_data/service/firebase/model/cloud_edit_lock.dart';
 
 @GenerateNiceMocks([
   MockSpec<FirebaseAuth>(),
@@ -25,7 +25,7 @@ void main() {
   CloudManga cloudManga({
     List<String>? tags,
     String? status = 'idea',
-    EditLock? editLock,
+    CloudEditLock? editLock,
   }) {
     final now = DateTime(2026, 1, 1);
     return CloudManga(

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:my_manga_editor/feature/manga/provider/manga_providers.dart';
 import 'package:my_manga_editor/feature/manga/provider/tag_providers.dart';
+import 'package:my_manga_editor/feature/manga/ui_model/tag_filter.dart';
 import 'package:my_manga_editor_data/model/manga.dart';
 
 Manga _manga(String id, {List<String> tags = const []}) => Manga(

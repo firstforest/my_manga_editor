@@ -12,6 +12,7 @@ run = [
   "flutter pub get",
   "cd local_package/my_manga_editor_data && flutter pub get",
   "cd local_package/my_manga_editor_common && flutter pub get",
+  "cd local_package/my_lints && dart pub get",
   "npm ci",
 ]
 
@@ -84,24 +85,27 @@ run = "node scripts/config.mjs dev notice-clear"
 [tasks.notice-clear-prod]
 run = "node scripts/config.mjs prod notice-clear"
 
-# 静的解析（ルートパッケージのみ）
+# 静的解析（標準の lint と設計規約。引数でパッケージを絞れる。省略時は全パッケージ）
 [tasks.analyze]
-run = "flutter analyze"
+run = "scripts/analyze.sh"
 
 # テスト（ルートパッケージのみ）
 [tasks.test]
 run = "flutter test"
 
 # CI (.github/workflows/ci.yml) と同じ品質ゲートをローカルで流す。
-# analyze / test はカレントパッケージしか見ないため、local_package は個別に実行する
+# flutter test はカレントパッケージしか見ないため、local_package は個別に実行する
 [tasks.check]
 run = [
-  "flutter analyze",
-  "cd local_package/my_manga_editor_data && flutter analyze",
-  "cd local_package/my_manga_editor_common && flutter analyze",
+  "flutter pub get",
+  "cd local_package/my_manga_editor_data && flutter pub get",
+  "cd local_package/my_manga_editor_common && flutter pub get",
+  "cd local_package/my_lints && dart pub get",
+  "scripts/analyze.sh",
   "flutter test",
   "cd local_package/my_manga_editor_data && flutter test",
   "cd local_package/my_manga_editor_common && flutter test",
+  "cd local_package/my_lints && dart test",
 ]
 
 # --- リリース運用 (詳細: docs/release.md) -----------------------------------

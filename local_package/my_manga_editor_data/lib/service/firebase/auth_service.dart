@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:my_manga_editor_data/service/firebase/model/cloud_user.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_service.g.dart';
@@ -36,32 +37,33 @@ class AuthService {
   }
 
   /// Get the current authenticated user
-  User? get currentUser => _firebaseAuth.currentUser;
+  CloudUser? get currentUser => _toCloudUser(_firebaseAuth.currentUser);
 
   /// Stream of authentication state changes
-  Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
+  Stream<CloudUser?> get authStateChanges =>
+      _firebaseAuth.authStateChanges().map(_toCloudUser);
 
   /// Sign in anonymously
   /// Returns the authenticated User
-  Future<User?> signInAnonymously() async {
+  Future<CloudUser?> signInAnonymously() async {
     try {
       final userCredential = await _firebaseAuth.signInAnonymously();
-      return userCredential.user;
+      return _toCloudUser(userCredential.user);
     } on FirebaseAuthException catch (e) {
       // Handle Firebase Auth specific errors
-      throw AuthException(
+      throw AuthServiceException(
         'Firebase anonymous authentication failed: ${e.message}',
         code: e.code,
       );
     } catch (e) {
       // Handle other errors
-      throw AuthException('Anonymous sign-in failed: $e');
+      throw AuthServiceException('Anonymous sign-in failed: $e');
     }
   }
 
   /// Sign in with Google account
   /// Returns the authenticated User or null if sign-in was cancelled
-  Future<User?> signInWithGoogle() async {
+  Future<CloudUser?> signInWithGoogle() async {
     try {
       // Web platform: Use Firebase Auth popup (simpler and recommended)
       if (kIsWeb) {
@@ -72,7 +74,7 @@ class AuthService {
         // Sign in with popup
         final userCredential =
             await _firebaseAuth.signInWithPopup(googleProvider);
-        return userCredential.user;
+        return _toCloudUser(userCredential.user);
       }
 
       // Mobile/Desktop platforms: Use google_sign_in package
@@ -81,7 +83,7 @@ class AuthService {
 
       // Check if platform supports authenticate() method
       if (!_googleSignIn.supportsAuthenticate()) {
-        throw AuthException(
+        throw AuthServiceException(
           'This platform does not support Google Sign-In authentication',
         );
       }
@@ -109,16 +111,16 @@ class AuthService {
       final userCredential =
           await _firebaseAuth.signInWithCredential(credential);
 
-      return userCredential.user;
+      return _toCloudUser(userCredential.user);
     } on FirebaseAuthException catch (e) {
       // Handle Firebase Auth specific errors
-      throw AuthException(
+      throw AuthServiceException(
         'Firebase authentication failed: ${e.message}',
         code: e.code,
       );
     } catch (e) {
       // Handle other errors
-      throw AuthException('Sign-in failed: $e');
+      throw AuthServiceException('Sign-in failed: $e');
     }
   }
 
@@ -130,17 +132,27 @@ class AuthService {
         _googleSignIn.signOut(),
       ]);
     } catch (e) {
-      throw AuthException('Sign-out failed: $e');
+      throw AuthServiceException('Sign-out failed: $e');
     }
   }
 
   /// Check if user is currently signed in
   bool get isSignedIn => _firebaseAuth.currentUser != null;
+
+  static CloudUser? _toCloudUser(User? user) => user == null
+      ? null
+      : CloudUser(
+          uid: user.uid,
+          isAnonymous: user.isAnonymous,
+          displayName: user.displayName,
+          email: user.email,
+          photoUrl: user.photoURL,
+        );
 }
 
 /// Exception thrown when authentication operations fail
-class AuthException implements Exception {
-  AuthException(this.message, {this.code});
+class AuthServiceException implements Exception {
+  AuthServiceException(this.message, {this.code});
 
   final String message;
   final String? code;

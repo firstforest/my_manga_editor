@@ -22,8 +22,10 @@ git ls-files --others --exclude-standard
 | `lib/`, `test/`, `pubspec.yaml` | ルート (`.`) |
 | `local_package/my_manga_editor_data/` | データ層 |
 | `local_package/my_manga_editor_common/` | 共通 |
+| `local_package/my_lints/` | 設計規約の lint |
 
 データ層・共通はルートから import されているので、そのどちらかを変えたらルートも確認する。
+`my_lints` を変えたら、ルートとデータ層の解析もやり直す。
 `firestore.rules` / `test_rules/` / `package.json` / `package-lock.json` を変えたら、手順 3 の rules のテストを流す。
 `.dart`・`pubspec.yaml`・上の 4 つのどれも変えていなければ、何もせず「確認不要」と報告して終わる。
 
@@ -41,13 +43,21 @@ dart run build_runner build -d
 
 ## 3. format・analyze・test
 
-対象パッケージごとに、そのディレクトリで実行する (`flutter analyze` / `flutter test` はカレントパッケージしか見ない)。
+対象パッケージごとに、そのディレクトリで実行する (`flutter test` はカレントパッケージしか見ない。`my_lints` では `dart test`)。
 
 ```bash
 dart format --output=none --set-exit-if-changed lib test
-flutter analyze
 flutter test
 ```
+
+解析はリポジトリのルートで、対象パッケージのパスを渡して実行する (省略すると全パッケージ)。
+`flutter analyze` は設計規約の違反を見逃すので使わない。
+
+```bash
+scripts/analyze.sh . local_package/my_manga_editor_data
+```
+
+`my_lints`・`scripts/analyze.sh`・Dart SDK の版を変えたら `scripts/analyze.sh --self-test` も実行する。
 
 rules のテスト (対象のときだけ、リポジトリのルートで。先に `npm ci` で lock ファイルどおりに入れ直す。
 mise の Node と違う版の npm で lock ファイルを作ると CI の `npm ci` が落ちるので、npm は `mise exec --` を付けて呼ぶ):

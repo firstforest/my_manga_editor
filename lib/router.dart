@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:my_manga_editor/feature/auth/page/login_page.dart';
+import 'package:my_manga_editor/feature/auth/provider/auth_providers.dart';
 import 'package:my_manga_editor/feature/manga/page/manga_edit_page.dart';
 import 'package:my_manga_editor/feature/manga/page/manga_grid_page.dart';
 import 'package:my_manga_editor/feature/manga/page/manga_select_page.dart';
@@ -9,7 +10,6 @@ import 'package:my_manga_editor/feature/splash/page/splash_page.dart';
 import 'package:my_manga_editor/feature/update_gate/page/update_required_page.dart';
 import 'package:my_manga_editor/feature/update_gate/provider/update_gate_provider.dart';
 import 'package:my_manga_editor_data/model/manga.dart';
-import 'package:my_manga_editor_data/repository/auth_repository.dart';
 
 part 'router.g.dart';
 

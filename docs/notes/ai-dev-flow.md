@@ -24,7 +24,8 @@
 |---|---|
 | `verify` スキル。PR を作る前なら続けて `/code-review high` を実行する | [.claude/skills/verify/SKILL.md](../../.claude/skills/verify/SKILL.md) |
 | `.dart` を編集のたびに `dart format` する hook | [.claude/settings.json](../../.claude/settings.json), [.claude/hooks/dart-format.sh](../../.claude/hooks/dart-format.sh) |
-| 作業を終える前に、未コミットの `.dart` の変更があるパッケージを `flutter analyze` する hook。失敗したら 1 回だけ差し戻す | [.claude/settings.json](../../.claude/settings.json), [.claude/hooks/stop-analyze.sh](../../.claude/hooks/stop-analyze.sh) |
+| 作業を終える前に、未コミットの `.dart` の変更があるパッケージを `scripts/analyze.sh` で解析する hook。失敗したら 1 回だけ差し戻す | [.claude/settings.json](../../.claude/settings.json), [.claude/hooks/stop-analyze.sh](../../.claude/hooks/stop-analyze.sh) |
+| 層の依存・モデルの境界などの設計規約を検査する自作 lint | [local_package/my_lints/](../../local_package/my_lints/), [scripts/analyze.sh](../../scripts/analyze.sh) |
 | 本番に触れるコマンドの確認必須化 (`permissions.ask`) と、生成ファイルの手編集の禁止 (`permissions.deny`) | [.claude/settings.json](../../.claude/settings.json) |
 | 手元の `/code-review` への指示 (重く扱うもの、Nit の上限、報告しないもの) | [REVIEW.md](../../REVIEW.md) |
 | 検証とレビューの方針、レビューで必ず見る観点 | [AGENTS.md](../../AGENTS.md) の「検証とレビュー」 |

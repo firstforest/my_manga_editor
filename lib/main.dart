@@ -8,7 +8,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:my_manga_editor/env_config.dart';
 import 'package:my_manga_editor/feature/app_notice/view/app_notice_banner.dart';
 import 'package:my_manga_editor/router.dart';
-import 'package:my_manga_editor_data/my_manga_editor_data.dart';
+import 'package:my_manga_editor_data/service/firebase/auth_service.dart';
+import 'package:my_manga_editor_data/service/firebase/firebase_config.dart';
 
 Future<void> main() async {
   // Ensure Flutter bindings are initialized

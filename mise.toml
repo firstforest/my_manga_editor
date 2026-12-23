@@ -97,6 +97,10 @@ run = "flutter test"
 # flutter test はカレントパッケージしか見ないため、local_package は個別に実行する
 [tasks.check]
 run = [
+  "flutter pub get",
+  "cd local_package/my_manga_editor_data && flutter pub get",
+  "cd local_package/my_manga_editor_common && flutter pub get",
+  "cd local_package/my_lints && dart pub get",
   "scripts/analyze.sh",
   "flutter test",
   "cd local_package/my_manga_editor_data && flutter test",

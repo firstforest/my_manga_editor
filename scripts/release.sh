@@ -153,13 +153,18 @@ if $SKIP_CHECKS; then
 else
   # flutter test はカレントパッケージのみが対象なので、local_package 配下も個別に流す
   # (CI の .github/workflows/ci.yml と同じ内容)
+  step "依存の解決"
+  flutter pub get
+  (cd local_package/my_manga_editor_data && flutter pub get)
+  (cd local_package/my_manga_editor_common && flutter pub get)
+  (cd local_package/my_lints && dart pub get)
   step "静的解析"
   scripts/analyze.sh
   step "flutter test"
   flutter test
   (cd local_package/my_manga_editor_data && flutter test)
   (cd local_package/my_manga_editor_common && flutter test)
-  (cd local_package/my_lints && dart pub get && dart test)
+  (cd local_package/my_lints && dart test)
 fi
 
 # --- 4. prod Firestore バックアップ ------------------------------------------
